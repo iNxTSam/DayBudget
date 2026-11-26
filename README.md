@@ -12,8 +12,8 @@ El archivo incluye las cinco pantallas en tres versiones: escritorio (1440 × 90
 
 ## Entregables
 
-1. [Análisis y requerimientos](docs/entregables/01_Analisis_y_Requerimientos.pdf) · [editable](docs/editables/01_Analisis_y_Requerimientos.docx)
-2. [Diseño UI/UX y arquitectura Front-End](docs/entregables/02_Diseno_UI_UX_y_Arquitectura.pdf) · [editable](docs/editables/02_Diseno_UI_UX_y_Arquitectura.docx)
+1. [Análisis y requerimientos](docs/entregables/01_Analisis_y_Requerimientos.pdf) (8 páginas) · [editable](docs/editables/01_Analisis_y_Requerimientos.docx)
+2. [Diseño UI/UX y arquitectura Front-End](docs/entregables/02_Diseno_UI_UX_y_Arquitectura.pdf) (10 páginas) · [editable](docs/editables/02_Diseno_UI_UX_y_Arquitectura.docx)
 3. [Presentación de avances](docs/presentacion/Avances_Fase1_DayBudget.pptx)
 
 Los PDFs contienen el avance documental del proyecto: problema, perfil de usuario, requisitos, reglas de negocio, historias de usuario, arquitectura, guía de estilos y wireframes de escritorio, tableta y móvil.
