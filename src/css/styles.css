@@ -557,6 +557,9 @@ textarea:focus {
 }
 
 .list li .item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   flex: 1;
   min-width: 0;
 }
