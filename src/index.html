@@ -13,7 +13,7 @@
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
-  <header class="site-header">
+  <header class="site-header" id="site-header" hidden>
     <div class="brand">
       <svg class="brand-mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
         <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2"/>
@@ -31,190 +31,290 @@
       <button class="nav-tab" type="button" data-view="auditoria">4. Auditoría</button>
       <button class="nav-tab" type="button" data-view="revision">5. Revisión</button>
     </nav>
+
+    <div class="user-area">
+      <span class="user-name" id="user-name">Invitado</span>
+      <button class="btn btn-ghost btn-sm" type="button" id="btn-logout">Salir</button>
+    </div>
   </header>
 
-  <div class="status" aria-label="Resumen del día">
-    <div class="kpi">
-      <span class="kpi-label">Base diaria</span>
-      <strong class="kpi-value">1.440 min</strong>
-      <span class="kpi-note">Constante del sistema</span>
-    </div>
-    <div class="kpi kpi-highlight">
-      <span class="kpi-label">Disponible hoy</span>
-      <strong class="kpi-value"><span id="kpi-disponible">1.440</span> min</strong>
-      <span class="kpi-note" id="kpi-disponible-nota">100 % del día</span>
-    </div>
-    <div class="kpi">
-      <span class="kpi-label">Prioridades</span>
-      <strong class="kpi-value" id="kpi-prioridades">0 / 4</strong>
-      <span class="kpi-note">Mínimo 2, máximo 4</span>
-    </div>
-    <div class="kpi">
-      <span class="kpi-label">Actividades</span>
-      <strong class="kpi-value" id="kpi-actividades">0</strong>
-      <span class="kpi-note">Registradas esta semana</span>
-    </div>
-  </div>
-
-  <div class="progress" aria-label="Distribución del día">
-    <div class="progress-track" id="progress-track">
-      <span class="seg seg-sueno" id="seg-sueno"></span>
-      <span class="seg seg-fijos" id="seg-fijos"></span>
-      <span class="seg seg-libre" id="seg-libre"></span>
-    </div>
-    <ul class="legend">
-      <li><i class="dot dot-sueno"></i>Sueño <span id="legend-sueno">0 min</span></li>
-      <li><i class="dot dot-fijos"></i>Compromisos fijos <span id="legend-fijos">0 min</span></li>
-      <li><i class="dot dot-libre"></i>Tiempo libre <span id="legend-libre">1.440 min</span></li>
-    </ul>
-  </div>
-
-  <main id="contenido" class="container">
-
-    <section class="view" id="view-presupuesto" aria-labelledby="titulo-presupuesto">
-      <p class="overline">Módulo 1</p>
-      <h1 id="titulo-presupuesto">Perfil y presupuesto diario</h1>
-      <p class="lead">Descuenta tus horas de sueño y tus compromisos fijos para conocer el tiempo realmente disponible.</p>
-
-      <div class="grid-2">
-        <article class="card">
-          <h2>Configuración del perfil</h2>
-          <form id="form-perfil" novalidate>
-            <div class="field">
-              <label for="perfil-nombre">Nombre</label>
-              <input id="perfil-nombre" name="nombre" type="text" autocomplete="name" placeholder="Laura Restrepo" required>
-            </div>
-            <div class="field">
-              <label for="perfil-sueno">Sueño diario (min)</label>
-              <div class="input-suffix">
-                <input id="perfil-sueno" name="sueno" type="number" min="0" max="1440" step="10" placeholder="480" required>
-                <span class="suffix">min</span>
-              </div>
-            </div>
-            <p class="hint" id="hint-sueno">480 min equivalen a 8 horas.</p>
-            <button class="btn btn-primary" type="submit">Guardar perfil</button>
-          </form>
-        </article>
-
-        <article class="card">
-          <h2>Compromisos fijos diarios</h2>
-          <form id="form-compromiso" class="inline-form" novalidate>
-            <div class="field grow">
-              <label for="compromiso-nombre">Compromiso</label>
-              <input id="compromiso-nombre" type="text" placeholder="Práctica empresarial" required>
-            </div>
-            <div class="field field-sm">
-              <label for="compromiso-min">Duración (min)</label>
-              <input id="compromiso-min" type="number" min="1" max="1440" placeholder="360" required>
-            </div>
-            <button class="btn btn-secondary" type="submit">Agregar</button>
-          </form>
-
-          <ul class="list" id="lista-compromisos"></ul>
-          <p class="total" id="total-compromisos">Total comprometido: 0 min</p>
-          <p class="hint">Los compromisos se guardan en el perfil y se descuentan de la base de 1.440 minutos.</p>
-        </article>
+  <main id="contenido">
+  <section class="login" id="login" aria-labelledby="login-title">
+    <div class="login-card">
+      <div class="brand brand-dark">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
+          <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2"/>
+          <line x1="16" y1="16" x2="16" y2="9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <line x1="16" y1="16" x2="22" y2="16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="16" cy="16" r="1.8" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">DayBudget</span>
       </div>
+      <h1 id="login-title">Inicia sesión</h1>
+      <p class="lead">Gestiona tu día como un presupuesto de 1.440 minutos.</p>
 
-      <article class="card calc">
-        <h2>Cálculo del saldo disponible</h2>
-        <p class="calc-line">
-          <strong>1.440 min</strong>
-          <span class="op">−</span>
-          <strong id="calc-sueno">0</strong>
-          <span class="op">−</span>
-          <strong id="calc-fijos">0</strong>
-          <span class="op">=</span>
-          <strong class="calc-result" id="calc-libre">1.440 min libres</strong>
-        </p>
-        <ul class="chips">
-          <li class="chip chip-neutral">Sueño <span id="chip-sueno">0 min</span></li>
-          <li class="chip chip-primary">Fijos <span id="chip-fijos">0 min</span></li>
-          <li class="chip chip-success">Libre <span id="chip-libre">1.440 min</span></li>
-        </ul>
-        <p class="hint">El saldo se recalcula automáticamente con cada alta o baja de compromiso (RN-01).</p>
-        <p class="hint" id="distribucion-dia"></p>
-      </article>
+      <form id="form-login" novalidate>
+        <div class="field">
+          <label for="login-email">Correo</label>
+          <input id="login-email" type="email" autocomplete="username" placeholder="laura@daybudget.co" required>
+        </div>
+        <div class="field">
+          <label for="login-password">Contraseña</label>
+          <input id="login-password" type="password" autocomplete="current-password" placeholder="daybudget1" required>
+        </div>
+        <p class="alert alert-danger" id="login-error" hidden></p>
+        <button class="btn btn-primary btn-block" type="submit">Entrar</button>
+      </form>
+
+      <div class="demo-users">
+        <p class="demo-title">Cuentas de prueba</p>
+        <ul id="demo-users" class="demo-list"></ul>
+      </div>
+    </div>
+  </section>
+
+  <div id="app" hidden>
+
+
+    <nav class="stepper" aria-label="Pasos del ciclo">
+      <ol>
+        <li><button class="step is-current" type="button" data-view="presupuesto" aria-current="step"><span class="step-num">1</span><span class="step-label">Presupuesto</span></button></li>
+        <li><button class="step" type="button" data-view="prioridades"><span class="step-num">2</span><span class="step-label">Prioridades</span></button></li>
+        <li><button class="step" type="button" data-view="planificador"><span class="step-num">3</span><span class="step-label">Planificador</span></button></li>
+        <li><button class="step" type="button" data-view="auditoria"><span class="step-num">4</span><span class="step-label">Auditoría</span></button></li>
+        <li><button class="step" type="button" data-view="revision"><span class="step-num">5</span><span class="step-label">Revisión</span></button></li>
+      </ol>
+      <p class="step-status" id="step-status">Paso 1 de 5 · Presupuesto</p>
+    </nav>
+
+    <section class="summary" aria-label="Resumen del día">
+    <div class="status">
+      <div class="kpi">
+        <span class="kpi-label">Base diaria</span>
+        <strong class="kpi-value">1.440 min</strong>
+        <span class="kpi-note">Constante del sistema</span>
+      </div>
+      <div class="kpi kpi-highlight">
+        <span class="kpi-label">Disponible hoy</span>
+        <strong class="kpi-value"><span id="kpi-disponible">1.440</span> min</strong>
+        <span class="kpi-note" id="kpi-disponible-nota">100 % del día</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Prioridades</span>
+        <strong class="kpi-value" id="kpi-prioridades">0 / 4</strong>
+        <span class="kpi-note">Mínimo 2, máximo 4</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Actividades</span>
+        <strong class="kpi-value" id="kpi-actividades">0</strong>
+        <span class="kpi-note">Registradas esta semana</span>
+      </div>
+    </div>
+
+    <div class="progress">
+      <div class="progress-track" id="progress-track">
+        <span class="seg seg-sueno" id="seg-sueno"></span>
+        <span class="seg seg-fijos" id="seg-fijos"></span>
+        <span class="seg seg-libre" id="seg-libre"></span>
+      </div>
+      <ul class="legend">
+        <li><i class="dot dot-sueno"></i>Sueño <span id="legend-sueno">0 min</span></li>
+        <li><i class="dot dot-fijos"></i>Compromisos fijos <span id="legend-fijos">0 min</span></li>
+        <li><i class="dot dot-libre"></i>Tiempo libre <span id="legend-libre">1.440 min</span></li>
+      </ul>
+    </div>
     </section>
 
-    <section class="view" id="view-prioridades" aria-labelledby="titulo-prioridades" hidden>
-      <p class="overline">Módulo 2</p>
-      <h1 id="titulo-prioridades">Propósito y prioridades semanales</h1>
-      <p class="lead">Define un propósito concreto y concentra tu energía en un máximo de cuatro prioridades reales.</p>
+    <div class="container" id="app-content">
+      <section class="view" id="view-presupuesto" aria-labelledby="titulo-presupuesto">
+        <p class="overline">Módulo 1</p>
+        <h1 id="titulo-presupuesto" tabindex="-1">Perfil y presupuesto diario</h1>
+        <p class="lead">Descuenta tus horas de sueño y tus compromisos fijos para conocer el tiempo realmente disponible.</p>
 
-      <div class="grid-2">
-        <article class="card">
-          <h2>Propósito y nueva prioridad</h2>
-          <form id="form-prioridad" novalidate>
-            <div class="field">
-              <label for="proposito">Propósito de la semana</label>
-              <textarea id="proposito" rows="2" placeholder="Avanzar en el entregable Front-End"></textarea>
-            </div>
-            <div class="field">
-              <label for="prioridad-nombre">Nombre de la prioridad</label>
-              <input id="prioridad-nombre" type="text" placeholder="Entregar la Fase 1 del proyecto" required>
-            </div>
-            <div class="grid-inline">
+        <div class="grid-2">
+          <article class="card">
+            <h2>Configuración del perfil</h2>
+            <form id="form-perfil" novalidate>
               <div class="field">
-                <label for="prioridad-categoria">Categoría</label>
-                <select id="prioridad-categoria">
-                  <option value="Académica">Académica</option>
-                  <option value="Laboral">Laboral</option>
-                  <option value="Personal">Personal</option>
-                </select>
+                <label for="perfil-nombre">Nombre</label>
+                <input id="perfil-nombre" name="nombre" type="text" autocomplete="name" placeholder="Laura Restrepo" required>
               </div>
               <div class="field">
-                <label for="prioridad-meta">Meta semanal (min)</label>
-                <input id="prioridad-meta" type="number" min="1" max="10080" placeholder="360" required>
+                <label for="perfil-sueno">Sueño diario (min)</label>
+                <div class="input-suffix">
+                  <input id="perfil-sueno" name="sueno" type="number" min="0" max="1440" step="10" placeholder="480" required>
+                  <span class="suffix">min</span>
+                </div>
               </div>
-            </div>
-            <button class="btn btn-primary" type="submit">Registrar prioridad</button>
-          </form>
-          <p class="alert alert-info" id="aviso-rn04">Mínimo 2 y máximo 4 prioridades activas (RN-04).</p>
-          <p class="hint">La meta en minutos alimenta el comparativo del Módulo 5.</p>
-        </article>
+              <p class="hint" id="hint-sueno">480 min equivalen a 8 horas.</p>
+              <button class="btn btn-primary" type="submit">Guardar perfil</button>
+            </form>
+          </article>
 
-        <article class="card">
-          <h2>Prioridades activas <span class="badge" id="contador-prioridades">0 / 4</span></h2>
-          <ul class="list" id="lista-prioridades"></ul>
-          <p class="alert alert-warn" id="alerta-prioridades" hidden>
-            Ya tienes 4 prioridades activas. Desactiva una antes de crear otra.
+          <article class="card">
+            <h2>Compromisos fijos diarios</h2>
+            <form id="form-compromiso" class="inline-form" novalidate>
+              <div class="field grow">
+                <label for="compromiso-nombre">Compromiso</label>
+                <input id="compromiso-nombre" type="text" placeholder="Práctica empresarial" required>
+              </div>
+              <div class="field field-sm">
+                <label for="compromiso-min">Duración (min)</label>
+                <input id="compromiso-min" type="number" min="1" max="1440" placeholder="360" required>
+              </div>
+              <button class="btn btn-secondary" type="submit">Agregar</button>
+            </form>
+
+            <ul class="list" id="lista-compromisos"></ul>
+            <p class="total" id="total-compromisos">Total comprometido: 0 min</p>
+            <p class="hint">Los compromisos se guardan en el perfil y se descuentan de la base de 1.440 minutos.</p>
+          </article>
+        </div>
+
+        <article class="card calc">
+          <h2>Cálculo del saldo disponible</h2>
+          <p class="calc-line">
+            <strong>1.440 min</strong>
+            <span class="op">−</span>
+            <strong id="calc-sueno">0</strong>
+            <span class="op">−</span>
+            <strong id="calc-fijos">0</strong>
+            <span class="op">=</span>
+            <strong class="calc-result" id="calc-libre">1.440 min libres</strong>
           </p>
+          <ul class="chips">
+            <li class="chip chip-neutral">Sueño <span id="chip-sueno">0 min</span></li>
+            <li class="chip chip-primary">Fijos <span id="chip-fijos">0 min</span></li>
+            <li class="chip chip-success">Libre <span id="chip-libre">1.440 min</span></li>
+          </ul>
+          <p class="hint">El saldo se recalcula automáticamente con cada alta o baja de compromiso (RN-01).</p>
+          <p class="hint" id="distribucion-dia"></p>
         </article>
-      </div>
-    </section>
 
-    <section class="view" id="view-planificador" aria-labelledby="titulo-planificador" hidden>
-      <p class="overline">Módulo 3</p>
-      <h1 id="titulo-planificador">Actividades y planificador</h1>
-      <p class="lead">Registra bloques de tiempo con inicio y fin. El sistema calcula la duración y bloquea los cruces horarios.</p>
+        <div class="view-nav">
+          <span class="view-nav-spacer"></span>
+          <button class="btn btn-primary" type="button" data-nav="next">Siguiente: prioridades →</button>
+        </div>
+      </section>
 
-      <div class="grid-plan">
-        <article class="card">
-          <h2>Registrar actividad</h2>
-          <form id="form-actividad" novalidate>
-            <div class="field">
-              <label for="actividad-nombre">Nombre de la actividad *</label>
-              <input id="actividad-nombre" type="text" placeholder="Diseño de wireframes" required>
-            </div>
-            <div class="field">
-              <label for="actividad-fecha">Fecha *</label>
-              <input id="actividad-fecha" type="date" required>
-            </div>
-            <div class="grid-inline">
+      <section class="view" id="view-prioridades" aria-labelledby="titulo-prioridades" hidden>
+        <p class="overline">Módulo 2</p>
+        <h1 id="titulo-prioridades" tabindex="-1">Propósito y prioridades semanales</h1>
+        <p class="lead">Define un propósito concreto y concentra tu energía en un máximo de cuatro prioridades reales.</p>
+
+        <div class="grid-2">
+          <article class="card">
+            <h2>Propósito y nueva prioridad</h2>
+            <form id="form-prioridad" novalidate>
               <div class="field">
-                <label for="actividad-inicio">Inicio *</label>
-                <input id="actividad-inicio" type="time" required>
+                <label for="proposito">Propósito de la semana</label>
+                <textarea id="proposito" rows="2" placeholder="Avanzar en el entregable Front-End"></textarea>
               </div>
               <div class="field">
-                <label for="actividad-fin">Fin *</label>
-                <input id="actividad-fin" type="time" required>
+                <label for="prioridad-nombre">Nombre de la prioridad</label>
+                <input id="prioridad-nombre" type="text" placeholder="Entregar la Fase 1 del proyecto" required>
               </div>
-            </div>
-            <div class="grid-inline">
+              <div class="grid-inline">
+                <div class="field">
+                  <label for="prioridad-categoria">Categoría</label>
+                  <select id="prioridad-categoria">
+                    <option value="Académica">Académica</option>
+                    <option value="Laboral">Laboral</option>
+                    <option value="Personal">Personal</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="prioridad-meta">Meta semanal (min)</label>
+                  <input id="prioridad-meta" type="number" min="1" max="10080" placeholder="360" required>
+                </div>
+              </div>
+              <button class="btn btn-primary" type="submit">Registrar prioridad</button>
+            </form>
+            <p class="alert alert-info" id="aviso-rn04">Mínimo 2 y máximo 4 prioridades activas (RN-04).</p>
+            <p class="hint">La meta en minutos alimenta el comparativo del Módulo 5.</p>
+          </article>
+
+          <article class="card">
+            <h2>Prioridades activas <span class="badge" id="contador-prioridades">0 / 4</span></h2>
+            <ul class="list" id="lista-prioridades"></ul>
+            <p class="alert alert-warn" id="alerta-prioridades" hidden>
+              Ya tienes 4 prioridades activas. Desactiva una antes de crear otra.
+            </p>
+          </article>
+        </div>
+
+        <div class="view-nav">
+          <button class="btn btn-ghost" type="button" data-nav="prev">← Anterior</button>
+          <button class="btn btn-primary" type="button" data-nav="next">Siguiente: planificador →</button>
+        </div>
+      </section>
+
+      <section class="view" id="view-planificador" aria-labelledby="titulo-planificador" hidden>
+        <p class="overline">Módulo 3</p>
+        <h1 id="titulo-planificador" tabindex="-1">Actividades y planificador</h1>
+        <p class="lead">Registra bloques de tiempo con inicio y fin. El sistema calcula la duración y bloquea los cruces horarios.</p>
+
+        <div class="grid-plan">
+          <article class="card">
+            <h2>Registrar actividad</h2>
+            <form id="form-actividad" novalidate>
               <div class="field">
-                <label for="actividad-categoria">Categoría *</label>
-                <select id="actividad-categoria" required>
+                <label for="actividad-nombre">Nombre de la actividad *</label>
+                <input id="actividad-nombre" type="text" placeholder="Diseño de wireframes" required>
+              </div>
+              <div class="field">
+                <label for="actividad-fecha">Fecha *</label>
+                <input id="actividad-fecha" type="date" required>
+              </div>
+              <div class="grid-inline">
+                <div class="field">
+                  <label for="actividad-inicio">Inicio *</label>
+                  <input id="actividad-inicio" type="time" required>
+                </div>
+                <div class="field">
+                  <label for="actividad-fin">Fin *</label>
+                  <input id="actividad-fin" type="time" required>
+                </div>
+              </div>
+              <div class="grid-inline">
+                <div class="field">
+                  <label for="actividad-categoria">Categoría *</label>
+                  <select id="actividad-categoria" aria-required="true">
+                    <option value="Académica">Académica</option>
+                    <option value="Laboral">Laboral</option>
+                    <option value="Personal">Personal</option>
+                    <option value="Ocio">Ocio</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="actividad-prioridad">Prioridad</label>
+                  <select id="actividad-prioridad">
+                    <option value="">Sin prioridad</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="duration" id="duracion-calculada" aria-live="polite">
+                <span class="duration-label">Duración calculada</span>
+                <strong id="duracion-valor">—</strong>
+              </div>
+
+              <button class="btn btn-primary" type="submit">Guardar bloque</button>
+              <p class="hint">Campos con asterisco obligatorios (RN-02). La hora final debe superar la inicial (RN-03).</p>
+            </form>
+          </article>
+
+          <article class="card">
+            <h2>Planificador del día</h2>
+            <div class="filters">
+              <div class="field">
+                <label for="filtro-fecha">Fecha</label>
+                <input id="filtro-fecha" type="date">
+              </div>
+              <div class="field">
+                <label for="filtro-categoria">Categoría</label>
+                <select id="filtro-categoria">
+                  <option value="">Todas</option>
                   <option value="Académica">Académica</option>
                   <option value="Laboral">Laboral</option>
                   <option value="Personal">Personal</option>
@@ -222,125 +322,109 @@
                 </select>
               </div>
               <div class="field">
-                <label for="actividad-prioridad">Prioridad</label>
-                <select id="actividad-prioridad">
-                  <option value="">Sin prioridad</option>
+                <label for="filtro-prioridad">Prioridad</label>
+                <select id="filtro-prioridad">
+                  <option value="">Todas</option>
                 </select>
               </div>
             </div>
 
-            <div class="duration" id="duracion-calculada" aria-live="polite">
-              <span class="duration-label">Duración calculada</span>
-              <strong id="duracion-valor">—</strong>
-            </div>
+            <ul class="list list-activity" id="lista-actividades"></ul>
+            <p class="alert alert-danger" id="alerta-cruce" hidden></p>
+          </article>
+        </div>
 
-            <button class="btn btn-primary" type="submit">Guardar bloque</button>
-            <p class="hint">Campos con asterisco obligatorios (RN-02). La hora final debe superar la inicial (RN-03).</p>
-          </form>
+        <div class="view-nav">
+          <button class="btn btn-ghost" type="button" data-nav="prev">← Anterior</button>
+          <button class="btn btn-primary" type="button" data-nav="next">Siguiente: auditoría →</button>
+        </div>
+      </section>
+
+      <section class="view" id="view-auditoria" aria-labelledby="titulo-auditoria" hidden>
+        <p class="overline">Módulo 4</p>
+        <h1 id="titulo-auditoria" tabindex="-1">Auditoría semanal y eliminación consciente</h1>
+        <p class="lead">Revisa cuánto tiempo inviertes por categoría y decide qué mantener, reducir o eliminar.</p>
+
+        <div class="cats" id="categorias"></div>
+
+        <article class="card">
+          <h2>Tablero de eliminación consciente (RN-06)</h2>
+          <p class="hint">Marca una decisión por actividad. Al reducir o eliminar, la nueva meta es obligatoria.</p>
+          <div class="table-wrap">
+            <table class="table" id="tabla-auditoria">
+              <caption class="sr-only">Actividades de la semana y decisión de auditoría</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Actividad</th>
+                  <th scope="col">Duración</th>
+                  <th scope="col">Decisión</th>
+                  <th scope="col">Nueva meta</th>
+                </tr>
+              </thead>
+              <tbody id="auditoria-body"></tbody>
+            </table>
+          </div>
+          <div class="table-foot">
+            <p class="total" id="total-auditado">Total auditado: 0 min</p>
+            <button class="btn btn-primary" type="button" id="btn-guardar-auditoria">Guardar decisiones</button>
+          </div>
+        </article>
+
+        <div class="view-nav">
+          <button class="btn btn-ghost" type="button" data-nav="prev">← Anterior</button>
+          <button class="btn btn-primary" type="button" data-nav="next">Siguiente: revisión →</button>
+        </div>
+      </section>
+
+      <section class="view" id="view-revision" aria-labelledby="titulo-revision" hidden>
+        <p class="overline">Módulo 5</p>
+        <h1 id="titulo-revision" tabindex="-1">Revisión semanal</h1>
+        <p class="lead">Compara los minutos planeados con los realmente ejecutados en cada prioridad y cierra la semana.</p>
+
+        <article class="card">
+          <h2>Planeado frente a ejecutado</h2>
+          <div class="table-wrap">
+            <table class="table" id="tabla-revision">
+              <caption class="sr-only">Comparativo semanal por prioridad</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Prioridad</th>
+                  <th scope="col">Planeado</th>
+                  <th scope="col">Ejecutado</th>
+                  <th scope="col">Diferencia</th>
+                  <th scope="col">Cumplimiento</th>
+                </tr>
+              </thead>
+              <tbody id="revision-body"></tbody>
+            </table>
+          </div>
+          <p class="hint">Desviación = ejecutado − planeado · Cumplimiento = ejecutado / planeado</p>
         </article>
 
         <article class="card">
-          <h2>Planificador del día</h2>
-          <div class="filters">
-            <div class="field">
-              <label for="filtro-fecha">Fecha</label>
-              <input id="filtro-fecha" type="date">
-            </div>
-            <div class="field">
-              <label for="filtro-categoria">Categoría</label>
-              <select id="filtro-categoria">
-                <option value="">Todas</option>
-                <option value="Académica">Académica</option>
-                <option value="Laboral">Laboral</option>
-                <option value="Personal">Personal</option>
-                <option value="Ocio">Ocio</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="filtro-prioridad">Prioridad</label>
-              <select id="filtro-prioridad">
-                <option value="">Todas</option>
-              </select>
-            </div>
-          </div>
-
-          <ul class="list list-activity" id="lista-actividades"></ul>
-          <p class="alert alert-danger" id="alerta-cruce" hidden></p>
+          <h2>Balance de mejora continua</h2>
+          <dl class="balance">
+            <div><dt>Total planeado</dt><dd id="balance-planeado">0 min</dd></div>
+            <div><dt>Total ejecutado</dt><dd id="balance-ejecutado">0 min</dd></div>
+            <div><dt>Minutos liberados en la auditoría</dt><dd id="balance-liberados">0 min</dd></div>
+          </dl>
+          <p class="hint">Los minutos liberados se pueden reasignar en la próxima semana.</p>
+          <button class="btn btn-primary" type="button" id="btn-nueva-semana">Iniciar nueva semana</button>
         </article>
-      </div>
-    </section>
 
-    <section class="view" id="view-auditoria" aria-labelledby="titulo-auditoria" hidden>
-      <p class="overline">Módulo 4</p>
-      <h1 id="titulo-auditoria">Auditoría semanal y eliminación consciente</h1>
-      <p class="lead">Revisa cuánto tiempo inviertes por categoría y decide qué mantener, reducir o eliminar.</p>
-
-      <div class="cats" id="categorias"></div>
-
-      <article class="card">
-        <h2>Tablero de eliminación consciente (RN-06)</h2>
-        <p class="hint">Marca una decisión por actividad. Al reducir o eliminar, la nueva meta es obligatoria.</p>
-        <div class="table-wrap">
-          <table class="table" id="tabla-auditoria">
-            <caption class="sr-only">Actividades de la semana y decisión de auditoría</caption>
-            <thead>
-              <tr>
-                <th scope="col">Actividad</th>
-                <th scope="col">Duración</th>
-                <th scope="col">Decisión</th>
-                <th scope="col">Nueva meta</th>
-              </tr>
-            </thead>
-            <tbody id="auditoria-body"></tbody>
-          </table>
+        <div class="view-nav">
+          <button class="btn btn-ghost" type="button" data-nav="prev">← Anterior</button>
+          <button class="btn btn-ghost" type="button" data-nav="restart">Volver al inicio ↺</button>
         </div>
-        <div class="table-foot">
-          <p class="total" id="total-auditado">Total auditado: 0 min</p>
-          <button class="btn btn-primary" type="button" id="btn-guardar-auditoria">Guardar decisiones</button>
-        </div>
-      </article>
-    </section>
+      </section>
+    </div>
 
-    <section class="view" id="view-revision" aria-labelledby="titulo-revision" hidden>
-      <p class="overline">Módulo 5</p>
-      <h1 id="titulo-revision">Revisión semanal</h1>
-      <p class="lead">Compara los minutos planeados con los realmente ejecutados en cada prioridad y cierra la semana.</p>
 
-      <article class="card">
-        <h2>Planeado frente a ejecutado</h2>
-        <div class="table-wrap">
-          <table class="table" id="tabla-revision">
-            <caption class="sr-only">Comparativo semanal por prioridad</caption>
-            <thead>
-              <tr>
-                <th scope="col">Prioridad</th>
-                <th scope="col">Planeado</th>
-                <th scope="col">Ejecutado</th>
-                <th scope="col">Diferencia</th>
-                <th scope="col">Cumplimiento</th>
-              </tr>
-            </thead>
-            <tbody id="revision-body"></tbody>
-          </table>
-        </div>
-        <p class="hint">Desviación = ejecutado − planeado · Cumplimiento = ejecutado / planeado</p>
-      </article>
-
-      <article class="card">
-        <h2>Balance de mejora continua</h2>
-        <dl class="balance">
-          <div><dt>Total planeado</dt><dd id="balance-planeado">0 min</dd></div>
-          <div><dt>Total ejecutado</dt><dd id="balance-ejecutado">0 min</dd></div>
-          <div><dt>Minutos liberados en la auditoría</dt><dd id="balance-liberados">0 min</dd></div>
-        </dl>
-        <p class="hint">Los minutos liberados se pueden reasignar en la próxima semana.</p>
-        <button class="btn btn-primary" type="button" id="btn-nueva-semana">Iniciar nueva semana</button>
-      </article>
-    </section>
+  </div>
   </main>
 
-  <footer class="site-footer">
-    <p>DayBudget · Fase 2 · <a href="https://github.com/iNxTSam/DayBudget">Repositorio</a></p>
+  <footer class="site-footer" id="site-footer" hidden>
+      <p>DayBudget · Gestión consciente del tiempo</p>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
