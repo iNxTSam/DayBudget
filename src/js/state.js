@@ -1,4 +1,7 @@
-const STORAGE_KEY = "daybudget_v1";
+import { demoUsers } from "./users.js";
+
+const SESSION_KEY = "daybudget_session";
+const STORAGE_PREFIX = "daybudget_v1";
 
 const defaultState = () => ({
   profile: { name: "", sleep: 480 },
@@ -11,10 +14,26 @@ const defaultState = () => ({
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 
+const readSession = () => {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const user = JSON.parse(raw);
+    if (!user || !user.id) return null;
+    return { id: user.id, name: user.name, email: user.email };
+  } catch (error) {
+    return null;
+  }
+};
+
+let currentUser = readSession();
+
+const storageKey = () => (currentUser ? `${STORAGE_PREFIX}_${currentUser.id}` : STORAGE_PREFIX);
+
 function load() {
   const base = defaultState();
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(storageKey());
     if (!raw) return base;
     const data = JSON.parse(raw);
     return {
@@ -31,15 +50,37 @@ function load() {
   }
 }
 
-let state = load();
+let state = currentUser ? load() : defaultState();
 
 function save() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(storageKey(), JSON.stringify(state));
+    return true;
   } catch (error) {
     return false;
   }
-  return true;
+}
+
+function login(email, password) {
+  const normalized = String(email || "").trim().toLowerCase();
+  const user = demoUsers.find(
+    (item) => item.email.toLowerCase() === normalized && item.password === password
+  );
+  if (!user) return null;
+  currentUser = { id: user.id, name: user.name, email: user.email };
+  localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+  state = load();
+  return currentUser;
+}
+
+function logout() {
+  localStorage.removeItem(SESSION_KEY);
+  currentUser = null;
+  state = defaultState();
+}
+
+function getUser() {
+  return currentUser;
 }
 
 function getState() {
@@ -59,4 +100,16 @@ function resetWeek() {
   return state;
 }
 
-export { STORAGE_KEY, defaultState, uid, getState, update, save, resetWeek };
+export {
+  SESSION_KEY,
+  STORAGE_PREFIX,
+  defaultState,
+  uid,
+  login,
+  logout,
+  getUser,
+  getState,
+  update,
+  save,
+  resetWeek,
+};

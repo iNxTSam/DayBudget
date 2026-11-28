@@ -333,7 +333,7 @@ function renderReview(state) {
   setText("#balance-liberados", formatMinutes(freed));
 }
 
-function renderAll(state, filters) {
+function renderAll(state, filters, view) {
   renderStatus(state);
   renderProfile(state);
   renderCommitments(state);
@@ -342,6 +342,42 @@ function renderAll(state, filters) {
   renderAgenda(state, filters);
   renderAudit(state);
   renderReview(state);
+  if (view) renderStepper(view, state);
+}
+
+const VIEW_ORDER = ["presupuesto", "prioridades", "planificador", "auditoria", "revision"];
+
+const VIEW_LABELS = {
+  presupuesto: "Presupuesto",
+  prioridades: "Prioridades",
+  planificador: "Planificador",
+  auditoria: "Auditoría",
+  revision: "Revisión",
+};
+
+function viewCompletion(state) {
+  const active = activePriorities(state.priorities).length;
+  return {
+    presupuesto: Boolean(state.profile.name),
+    prioridades: active >= MIN_PRIORITIES,
+    planificador: state.activities.length > 0,
+    auditoria: Object.keys(state.audit).length > 0,
+    revision: state.activities.length > 0 && active >= MIN_PRIORITIES,
+  };
+}
+
+function renderStepper(currentView, state) {
+  const done = viewCompletion(state);
+  document.querySelectorAll(".step").forEach((step) => {
+    const key = step.dataset.view;
+    const current = key === currentView;
+    step.classList.toggle("is-current", current);
+    step.classList.toggle("is-done", !current && Boolean(done[key]));
+    if (current) step.setAttribute("aria-current", "step");
+    else step.removeAttribute("aria-current");
+  });
+  const index = VIEW_ORDER.indexOf(currentView) + 1;
+  setText("#step-status", `Paso ${index} de 5 · ${VIEW_LABELS[currentView]}`);
 }
 
 let toastTimer = null;
@@ -361,4 +397,4 @@ function toast(message, type = "info") {
   }, 3400);
 }
 
-export { renderAll, renderAgenda, renderAudit, renderPriorityOptions, toast };
+export { VIEW_ORDER, VIEW_LABELS, renderAll, renderAgenda, renderAudit, renderPriorityOptions, renderStepper, toast };

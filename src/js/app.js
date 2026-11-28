@@ -1,15 +1,11 @@
-import { getState, update, resetWeek, uid } from "./state.js";
-import {
-  validateActivity,
-  canAddPriority,
-  duration,
-  formatMinutes,
-  MAX_PRIORITIES,
-} from "./validators.js";
-import { renderAll, renderAgenda, toast } from "./ui.js";
+import { getState, update, resetWeek, uid, login, logout, getUser } from "./state.js";
+import { demoUsers } from "./users.js";
+import { validateActivity, canAddPriority, duration, formatMinutes } from "./validators.js";
+import { renderAll, renderAgenda, VIEW_ORDER, toast } from "./ui.js";
 
 const $ = (selector) => document.querySelector(selector);
 const filters = { date: "", category: "", priority: "" };
+let currentView = "presupuesto";
 let purposeTimer = null;
 
 const todayISO = () => {
@@ -20,10 +16,12 @@ const todayISO = () => {
 };
 
 function refresh() {
-  renderAll(getState(), filters);
+  renderAll(getState(), filters, currentView);
 }
 
-function setView(view) {
+function setView(view, focus = true) {
+  if (!VIEW_ORDER.includes(view)) return;
+  currentView = view;
   document.querySelectorAll(".view").forEach((section) => {
     section.hidden = section.id !== `view-${view}`;
   });
@@ -33,16 +31,123 @@ function setView(view) {
     if (active) tab.setAttribute("aria-current", "page");
     else tab.removeAttribute("aria-current");
   });
-  window.scrollTo({ top: 0, behavior: "smooth" });
   refresh();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (focus) {
+    const heading = document.getElementById(`titulo-${view}`);
+    if (heading) heading.focus({ preventScroll: true });
+  }
+}
+
+function showLogin() {
+  $("#app").hidden = true;
+  $("#login").hidden = false;
+  $("#site-header").hidden = true;
+  $("#site-footer").hidden = true;
+  $("#login-error").hidden = true;
+  document.title = "DayBudget · Iniciar sesión";
+  $("#login-email").focus();
+}
+
+function showApp(user) {
+  $("#login").hidden = true;
+  $("#app").hidden = false;
+  $("#site-header").hidden = false;
+  $("#site-footer").hidden = false;
+  $("#user-name").textContent = user.name;
+  document.title = `DayBudget · ${user.name}`;
+  if (!getState().profile.name) {
+    update((state) => {
+      state.profile.name = user.name;
+    });
+  }
+  setView("presupuesto", false);
+  window.scrollTo({ top: 0, behavior: "auto" });
+}
+
+function bindLogin() {
+  const list = $("#demo-users");
+  if (list) {
+    demoUsers.forEach((user) => {
+      const item = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "demo-user";
+      button.dataset.email = user.email;
+      button.dataset.password = user.password;
+      const name = document.createElement("span");
+      name.className = "demo-name";
+      name.textContent = user.name;
+      const email = document.createElement("span");
+      email.className = "demo-email";
+      email.textContent = `${user.email} · ${user.role}`;
+      button.append(name, email);
+      item.append(button);
+      list.append(item);
+    });
+
+    list.addEventListener("click", (event) => {
+      const button = event.target.closest(".demo-user");
+      if (!button) return;
+      $("#login-email").value = button.dataset.email;
+      $("#login-password").value = button.dataset.password;
+      $("#login-error").hidden = true;
+      $("#login-password").focus();
+    });
+  }
+
+  const form = $("#form-login");
+  if (!form) return;
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const email = $("#login-email").value.trim();
+    const password = $("#login-password").value;
+    const error = $("#login-error");
+
+    if (!email || !password) {
+      error.textContent = "Escribe tu correo y tu contraseña.";
+      error.hidden = false;
+      return;
+    }
+
+    const user = login(email, password);
+    if (!user) {
+      error.textContent = "Correo o contraseña incorrectos. Prueba con una cuenta de la lista.";
+      error.hidden = false;
+      $("#login-password").select();
+      return;
+    }
+
+    error.hidden = true;
+    form.reset();
+    showApp(user);
+    toast(`Bienvenido, ${user.name}.`, "success");
+  });
 }
 
 function bindNav() {
-  document.querySelectorAll(".nav-tab").forEach((tab) => {
-    tab.addEventListener("click", () => setView(tab.dataset.view));
+  document.querySelectorAll("[data-view]").forEach((element) => {
+    element.addEventListener("click", () => setView(element.dataset.view));
   });
-  const initial = document.querySelector(".nav-tab.is-active");
-  setView(initial ? initial.dataset.view : "presupuesto");
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-nav]");
+    if (!button) return;
+    const index = VIEW_ORDER.indexOf(currentView);
+    if (button.dataset.nav === "next") setView(VIEW_ORDER[Math.min(index + 1, VIEW_ORDER.length - 1)]);
+    if (button.dataset.nav === "prev") setView(VIEW_ORDER[Math.max(index - 1, 0)]);
+    if (button.dataset.nav === "restart") setView(VIEW_ORDER[0]);
+  });
+}
+
+function bindLogout() {
+  const button = $("#btn-logout");
+  if (!button) return;
+  button.addEventListener("click", () => {
+    logout();
+    showLogin();
+    toast("Sesión cerrada. Tus datos quedaron guardados.", "success");
+  });
 }
 
 function bindProfile() {
@@ -285,7 +390,7 @@ function bindAudit() {
   const save = $("#btn-guardar-auditoria");
   if (save) {
     save.addEventListener("click", () => {
-      const rows = [...tbody.querySelectorAll('tr')];
+      const rows = [...tbody.querySelectorAll("tr")];
       const missing = rows.find((row) => {
         const radio = row.querySelector('input[type="radio"]:checked');
         if (!radio || radio.value !== "reducir") return false;
@@ -326,8 +431,9 @@ function bindWeek() {
 function init() {
   const date = $("#actividad-fecha");
   if (date && !date.value) date.value = todayISO();
-  refresh();
+  bindLogin();
   bindNav();
+  bindLogout();
   bindProfile();
   bindCommitment();
   bindPriority();
@@ -337,6 +443,9 @@ function init() {
   bindAudit();
   bindWeek();
   updateDurationPreview();
+  const user = getUser();
+  if (user) showApp(user);
+  else showLogin();
 }
 
 init();

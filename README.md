@@ -18,7 +18,7 @@ El archivo incluye las cinco pantallas en tres versiones: escritorio (1440 × 90
 
 Los PDFs contienen el avance documental del proyecto: problema, perfil de usuario, requisitos, reglas de negocio, historias de usuario, arquitectura, guía de estilos y wireframes de escritorio, tableta y móvil.
 
-## Aplicación web (Fase 2)
+## Aplicación web
 
 Código en `src/`:
 
@@ -40,6 +40,14 @@ o
 ```
 python -m http.server 8765 --directory src
 ```
+
+Cuentas de prueba:
+
+| Correo | Contraseña | Rol |
+| --- | --- | --- |
+| laura@daybudget.co | daybudget1 | Estudiante |
+| andres@daybudget.co | daybudget2 | Profesional |
+| samuel@daybudget.co | daybudget3 | Docente |
 
 ## Estado del avance
 
