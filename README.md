@@ -18,6 +18,29 @@ El archivo incluye las cinco pantallas en tres versiones: escritorio (1440 × 90
 
 Los PDFs contienen el avance documental del proyecto: problema, perfil de usuario, requisitos, reglas de negocio, historias de usuario, arquitectura, guía de estilos y wireframes de escritorio, tableta y móvil.
 
+## Aplicación web (Fase 2)
+
+Código en `src/`:
+
+- `index.html` — estructura semántica de los cinco módulos.
+- `css/styles.css` — guía de estilos, componentes y diseño responsivo.
+- `js/state.js` — estado centralizado y persistencia en `localStorage` (`daybudget_v1`).
+- `js/validators.js` — reglas de negocio RN-01 a RN-06 y cálculos.
+- `js/ui.js` — renderizado del DOM.
+- `js/app.js` — eventos y coordinación entre módulos.
+
+Para ejecutarla en local:
+
+```
+npx serve src
+```
+
+o
+
+```
+python -m http.server 8765 --directory src
+```
+
 ## Estado del avance
 
 Documentos, prototipo y presentación entregados. Pendiente la validación con usuarios reales y la confirmación del paquete exacto de entregables con el docente.
