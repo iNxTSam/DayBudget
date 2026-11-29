@@ -16,7 +16,7 @@ const todayISO = () => {
 };
 
 function refresh() {
-  renderAll(getState(), filters, currentView);
+  renderAll(getState(), filters);
 }
 
 function setView(view, focus = true) {
