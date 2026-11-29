@@ -3,11 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173b73">
+  <meta name="color-scheme" content="light">
   <meta name="description" content="DayBudget: presupuesta, prioriza y audita tus 1.440 minutos diarios.">
   <title>DayBudget · Gestión consciente del tiempo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -62,7 +65,7 @@
           <label for="login-password">Contraseña</label>
           <input id="login-password" type="password" autocomplete="current-password" placeholder="daybudget1" required>
         </div>
-        <p class="alert alert-danger" id="login-error" hidden></p>
+        <p class="alert alert-danger" id="login-error" role="alert" hidden></p>
         <button class="btn btn-primary btn-block" type="submit">Entrar</button>
       </form>
 
@@ -130,7 +133,7 @@
               <div class="field">
                 <label for="perfil-sueno">Sueño diario (min)</label>
                 <div class="input-suffix">
-                  <input id="perfil-sueno" name="sueno" type="number" min="0" max="1440" step="10" placeholder="480" required>
+                  <input id="perfil-sueno" name="sueno" type="number" min="0" max="1440" step="10" placeholder="480" aria-describedby="hint-sueno" required>
                   <span class="suffix">min</span>
                 </div>
               </div>
@@ -148,14 +151,14 @@
               </div>
               <div class="field field-sm">
                 <label for="compromiso-min">Duración (min)</label>
-                <input id="compromiso-min" type="number" min="1" max="1440" placeholder="360" required>
+                <input id="compromiso-min" type="number" min="1" max="1440" placeholder="360" aria-describedby="hint-compromiso" required>
               </div>
               <button class="btn btn-secondary" type="submit">Agregar</button>
             </form>
 
             <ul class="list" id="lista-compromisos"></ul>
             <p class="total" id="total-compromisos">Total comprometido: 0 min</p>
-            <p class="hint">Los compromisos se guardan en el perfil y se descuentan de la base de 1.440 minutos.</p>
+            <p class="hint" id="hint-compromiso">Los compromisos se guardan en el perfil y se descuentan de la base de 1.440 minutos.</p>
           </article>
         </div>
 
@@ -218,14 +221,14 @@
               </div>
               <button class="btn btn-primary" type="submit">Registrar prioridad</button>
             </form>
-            <p class="alert alert-info" id="aviso-rn04">Mínimo 2 y máximo 4 prioridades activas (RN-04).</p>
+            <p class="alert alert-info" id="aviso-rn04" role="status" aria-live="polite">Mínimo 2 y máximo 4 prioridades activas (RN-04).</p>
             <p class="hint">La meta en minutos alimenta el comparativo del Módulo 5.</p>
           </article>
 
           <article class="card">
             <h2>Prioridades activas <span class="badge" id="contador-prioridades">0 / 4</span></h2>
             <ul class="list" id="lista-prioridades"></ul>
-            <p class="alert alert-warn" id="alerta-prioridades" hidden>
+            <p class="alert alert-warn" id="alerta-prioridades" role="status" hidden>
               Ya tienes 4 prioridades activas. Desactiva una antes de crear otra.
             </p>
           </article>
@@ -248,20 +251,20 @@
             <form id="form-actividad" novalidate>
               <div class="field">
                 <label for="actividad-nombre">Nombre de la actividad *</label>
-                <input id="actividad-nombre" type="text" placeholder="Diseño de wireframes" required>
+                <input id="actividad-nombre" type="text" placeholder="Diseño de wireframes" aria-describedby="hint-actividad" required>
               </div>
               <div class="field">
                 <label for="actividad-fecha">Fecha *</label>
-                <input id="actividad-fecha" type="date" required>
+                <input id="actividad-fecha" type="date" aria-describedby="hint-actividad" required>
               </div>
               <div class="grid-inline">
                 <div class="field">
                   <label for="actividad-inicio">Inicio *</label>
-                  <input id="actividad-inicio" type="time" required>
+                  <input id="actividad-inicio" type="time" aria-describedby="hint-actividad" required>
                 </div>
                 <div class="field">
                   <label for="actividad-fin">Fin *</label>
-                  <input id="actividad-fin" type="time" required>
+                  <input id="actividad-fin" type="time" aria-describedby="hint-actividad" required>
                 </div>
               </div>
               <div class="grid-inline">
@@ -288,7 +291,7 @@
               </div>
 
               <button class="btn btn-primary" type="submit">Guardar bloque</button>
-              <p class="hint">Campos con asterisco obligatorios (RN-02). La hora final debe superar la inicial (RN-03).</p>
+              <p class="hint" id="hint-actividad">Campos con asterisco obligatorios (RN-02). La hora final debe superar la inicial (RN-03).</p>
             </form>
           </article>
 
@@ -318,7 +321,7 @@
             </div>
 
             <ul class="list list-activity" id="lista-actividades"></ul>
-            <p class="alert alert-danger" id="alerta-cruce" hidden></p>
+            <p class="alert alert-danger" id="alerta-cruce" role="alert" hidden></p>
           </article>
         </div>
 
