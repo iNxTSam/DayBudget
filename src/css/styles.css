@@ -1341,3 +1341,34 @@ textarea[aria-invalid="true"] {
   border-color: var(--color-danger);
   box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.12);
 }
+
+
+.btn:focus-visible,
+.demo-user:focus-visible,
+.list li .item-action:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.site-header .nav-tab:focus-visible,
+.site-header .btn:focus-visible {
+  outline-color: var(--color-accent);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.list li {
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.list li:hover {
+  background: #f4f8ff;
+  border-color: #c6d9f2;
+}
+
+.table tbody tr:hover {
+  background: #f4f8ff;
+}
