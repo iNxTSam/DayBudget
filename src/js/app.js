@@ -54,6 +54,7 @@ function showLogin() {
   $("#app").hidden = true;
   $("#login").hidden = false;
   $("#site-header").hidden = true;
+  $("#site-summary").hidden = true;
   $("#site-footer").hidden = true;
   $("#login-error").hidden = true;
   document.title = "DayBudget · Iniciar sesión";
@@ -64,6 +65,7 @@ function showApp(user) {
   $("#login").hidden = true;
   $("#app").hidden = false;
   $("#site-header").hidden = false;
+  $("#site-summary").hidden = false;
   $("#site-footer").hidden = false;
   $("#user-name").textContent = user.name;
   document.title = `DayBudget · ${user.name}`;

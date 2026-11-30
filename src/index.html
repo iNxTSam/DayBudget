@@ -41,6 +41,44 @@
     </div>
   </header>
 
+  <aside class="summary" id="site-summary" aria-label="Resumen del día" hidden>
+    <div class="status">
+      <div class="kpi">
+        <span class="kpi-label">Base diaria</span>
+        <strong class="kpi-value">1.440 min</strong>
+        <span class="kpi-note">Constante del sistema</span>
+      </div>
+      <div class="kpi kpi-highlight">
+        <span class="kpi-label">Disponible hoy</span>
+        <strong class="kpi-value"><span id="kpi-disponible">1.440</span> min</strong>
+        <span class="kpi-note" id="kpi-disponible-nota">100 % del día</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Prioridades</span>
+        <strong class="kpi-value" id="kpi-prioridades">0 / 4</strong>
+        <span class="kpi-note">Mínimo 2, máximo 4</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Actividades</span>
+        <strong class="kpi-value" id="kpi-actividades">0</strong>
+        <span class="kpi-note">Registradas esta semana</span>
+      </div>
+    </div>
+
+    <div class="progress">
+      <div class="progress-track" id="progress-track">
+        <span class="seg seg-sueno" id="seg-sueno"></span>
+        <span class="seg seg-fijos" id="seg-fijos"></span>
+        <span class="seg seg-libre" id="seg-libre"></span>
+      </div>
+      <ul class="legend">
+        <li><i class="dot dot-sueno"></i>Sueño <span id="legend-sueno">0 min</span></li>
+        <li><i class="dot dot-fijos"></i>Compromisos fijos <span id="legend-fijos">0 min</span></li>
+        <li><i class="dot dot-libre"></i>Tiempo libre <span id="legend-libre">1.440 min</span></li>
+      </ul>
+    </div>
+  </aside>
+
   <main id="contenido">
   <section class="login" id="login" aria-labelledby="login-title">
     <div class="login-card">
@@ -77,45 +115,6 @@
   </section>
 
   <div id="app" hidden>
-
-    <section class="summary" aria-label="Resumen del día">
-    <div class="status">
-      <div class="kpi">
-        <span class="kpi-label">Base diaria</span>
-        <strong class="kpi-value">1.440 min</strong>
-        <span class="kpi-note">Constante del sistema</span>
-      </div>
-      <div class="kpi kpi-highlight">
-        <span class="kpi-label">Disponible hoy</span>
-        <strong class="kpi-value"><span id="kpi-disponible">1.440</span> min</strong>
-        <span class="kpi-note" id="kpi-disponible-nota">100 % del día</span>
-      </div>
-      <div class="kpi">
-        <span class="kpi-label">Prioridades</span>
-        <strong class="kpi-value" id="kpi-prioridades">0 / 4</strong>
-        <span class="kpi-note">Mínimo 2, máximo 4</span>
-      </div>
-      <div class="kpi">
-        <span class="kpi-label">Actividades</span>
-        <strong class="kpi-value" id="kpi-actividades">0</strong>
-        <span class="kpi-note">Registradas esta semana</span>
-      </div>
-    </div>
-
-    <div class="progress">
-      <div class="progress-track" id="progress-track">
-        <span class="seg seg-sueno" id="seg-sueno"></span>
-        <span class="seg seg-fijos" id="seg-fijos"></span>
-        <span class="seg seg-libre" id="seg-libre"></span>
-      </div>
-      <ul class="legend">
-        <li><i class="dot dot-sueno"></i>Sueño <span id="legend-sueno">0 min</span></li>
-        <li><i class="dot dot-fijos"></i>Compromisos fijos <span id="legend-fijos">0 min</span></li>
-        <li><i class="dot dot-libre"></i>Tiempo libre <span id="legend-libre">1.440 min</span></li>
-      </ul>
-    </div>
-    </section>
-
     <div class="container" id="app-content">
       <section class="view" id="view-presupuesto" aria-labelledby="titulo-presupuesto">
         <p class="overline">Módulo 1</p>
