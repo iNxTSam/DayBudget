@@ -1333,3 +1333,11 @@ textarea:focus {
 [hidden] {
   display: none !important;
 }
+
+
+input[aria-invalid="true"],
+select[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.12);
+}
