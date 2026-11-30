@@ -15,11 +15,18 @@ const todayISO = () => {
   return `${now.getFullYear()}-${month}-${day}`;
 };
 
+function setInvalid(input, value) {
+  if (!input) return;
+  if (value) input.setAttribute("aria-invalid", "true");
+  else input.removeAttribute("aria-invalid");
+}
+
 function refresh() {
   renderAll(getState(), filters);
 }
 
-function setView(view, focus = true) {
+function setView(view, options = {}) {
+  const { focus = true, updateHash = true } = options;
   if (!VIEW_ORDER.includes(view)) return;
   currentView = view;
   document.querySelectorAll(".view").forEach((section) => {
@@ -32,6 +39,9 @@ function setView(view, focus = true) {
     else tab.removeAttribute("aria-current");
   });
   refresh();
+  if (updateHash && window.location.hash !== `#${view}`) {
+    window.history.pushState(null, "", `#${view}`);
+  }
   window.scrollTo({ top: 0, behavior: "smooth" });
   if (focus) {
     const heading = document.getElementById(`titulo-${view}`);
@@ -40,6 +50,7 @@ function setView(view, focus = true) {
 }
 
 function showLogin() {
+  window.history.replaceState(null, "", "#");
   $("#app").hidden = true;
   $("#login").hidden = false;
   $("#site-header").hidden = true;
@@ -61,7 +72,10 @@ function showApp(user) {
       state.profile.name = user.name;
     });
   }
-  setView("presupuesto", false);
+  const hashView = window.location.hash.replace("#", "");
+  const initial = VIEW_ORDER.includes(hashView) ? hashView : "presupuesto";
+  window.history.replaceState(null, "", `#${initial}`);
+  setView(initial, { focus: false, updateHash: false });
   window.scrollTo({ top: 0, behavior: "auto" });
 }
 
@@ -157,12 +171,15 @@ function bindProfile() {
     event.preventDefault();
     const name = $("#perfil-nombre").value.trim();
     const sleep = Number($("#perfil-sueno").value);
+    setInvalid($("#perfil-nombre"), !name);
+    const invalidSleep = !Number.isFinite(sleep) || sleep < 0 || sleep > 1440;
+    setInvalid($("#perfil-sueno"), invalidSleep);
     if (!name) {
       toast("Escribe tu nombre para guardar el perfil.", "error");
       $("#perfil-nombre").focus();
       return;
     }
-    if (!Number.isFinite(sleep) || sleep < 0 || sleep > 1440) {
+    if (invalidSleep) {
       toast("El sueño debe estar entre 0 y 1.440 minutos.", "error");
       $("#perfil-sueno").focus();
       return;
@@ -183,12 +200,15 @@ function bindCommitment() {
     event.preventDefault();
     const name = $("#compromiso-nombre").value.trim();
     const minutes = Number($("#compromiso-min").value);
+    setInvalid($("#compromiso-nombre"), !name);
+    const invalidMinutes = !Number.isFinite(minutes) || minutes <= 0 || minutes > 1440;
+    setInvalid($("#compromiso-min"), invalidMinutes);
     if (!name) {
       toast("Escribe el nombre del compromiso.", "error");
       $("#compromiso-nombre").focus();
       return;
     }
-    if (!Number.isFinite(minutes) || minutes <= 0 || minutes > 1440) {
+    if (invalidMinutes) {
       toast("La duración debe estar entre 1 y 1.440 minutos.", "error");
       $("#compromiso-min").focus();
       return;
@@ -228,12 +248,15 @@ function bindPriority() {
     const name = $("#prioridad-nombre").value.trim();
     const category = $("#prioridad-categoria").value;
     const goal = Number($("#prioridad-meta").value);
+    setInvalid($("#prioridad-nombre"), !name);
+    const invalidGoal = !Number.isFinite(goal) || goal <= 0;
+    setInvalid($("#prioridad-meta"), invalidGoal);
     if (!name) {
       toast("Escribe el nombre de la prioridad.", "error");
       $("#prioridad-nombre").focus();
       return;
     }
-    if (!Number.isFinite(goal) || goal <= 0) {
+    if (invalidGoal) {
       toast("La meta semanal debe ser mayor que cero.", "error");
       $("#prioridad-meta").focus();
       return;
@@ -282,7 +305,17 @@ function bindActivity() {
     const result = validateActivity(candidate, state.activities);
     const alert = $("#alerta-cruce");
 
+    const required = [$("#actividad-nombre"), $("#actividad-fecha"), $("#actividad-inicio"), $("#actividad-fin")];
+    if (result.ok) {
+      required.forEach((input) => setInvalid(input, false));
+    }
     if (!result.ok) {
+      if (result.code === "RN-02") required.forEach((input) => setInvalid(input, !input.value.trim()));
+      if (result.code === "RN-03") setInvalid($("#actividad-fin"), true);
+      if (result.code === "RN-05") {
+        setInvalid($("#actividad-inicio"), true);
+        setInvalid($("#actividad-fin"), true);
+      }
       if (result.code === "RN-05") {
         alert.textContent = `Alerta de colisión (RN-05): ${result.message}`;
         alert.hidden = false;
@@ -443,6 +476,15 @@ function init() {
   bindAudit();
   bindWeek();
   updateDurationPreview();
+  window.addEventListener("popstate", () => {
+    const view = window.location.hash.replace("#", "");
+    if (VIEW_ORDER.includes(view) && view !== currentView) {
+      setView(view, { updateHash: false });
+    }
+  });
+  document.addEventListener("input", (event) => {
+    if (event.target.matches("input, select, textarea")) setInvalid(event.target, false);
+  }, true);
   const user = getUser();
   if (user) showApp(user);
   else showLogin();

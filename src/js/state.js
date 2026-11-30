@@ -68,7 +68,11 @@ function login(email, password) {
   );
   if (!user) return null;
   currentUser = { id: user.id, name: user.name, email: user.email };
-  localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+  try {
+    localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+  } catch (error) {
+    return currentUser;
+  }
   state = load();
   return currentUser;
 }

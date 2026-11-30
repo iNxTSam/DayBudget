@@ -112,7 +112,7 @@ function review(priorities, activities) {
         return sum + (Number.isFinite(minutes) && minutes > 0 ? minutes : 0);
       }, 0);
     const diff = executed - planned;
-    const pct = planned > 0 ? clampPct((executed / planned) * 100) : 0;
+    const pct = planned > 0 ? (executed / planned) * 100 : 0;
     return { id: priority.id, name: priority.name, planned, executed, diff, pct };
   });
 }
