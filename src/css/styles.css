@@ -1372,3 +1372,7 @@ textarea[aria-invalid="true"] {
 .table tbody tr:hover {
   background: #f4f8ff;
 }
+
+.kpi-highlight.is-alert {
+  background: #fef3f2;
+}

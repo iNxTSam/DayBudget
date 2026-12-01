@@ -45,6 +45,8 @@ function renderStatus(state) {
   const summary = budget(state);
   setText("#kpi-disponible", Math.max(0, summary.free).toLocaleString("es-CO"));
   setText("#kpi-disponible-nota", `${Math.round(summary.freePct)} % del día`);
+  const highlight = $(".kpi-highlight");
+  if (highlight) highlight.classList.toggle("is-alert", Boolean(summary.exceeded));
   setText("#kpi-prioridades", `${activePriorities(state.priorities).length} / ${MAX_PRIORITIES}`);
   setText("#kpi-actividades", state.activities.length);
 
