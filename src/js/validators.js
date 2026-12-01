@@ -35,6 +35,7 @@ function budget(state) {
     sleep,
     fixed,
     free,
+    exceeded: free < 0,
     sleepPct: clampPct((sleep / DAY_MINUTES) * 100),
     fixedPct: clampPct((fixed / DAY_MINUTES) * 100),
     freePct: clampPct((free / DAY_MINUTES) * 100),
