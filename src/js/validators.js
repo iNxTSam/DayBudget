@@ -16,34 +16,37 @@ function toMinutes(value) {
 }
 
 function duration(start, end) {
-  const from = toMinutes(start);
-  const to = toMinutes(end);
-  if (Number.isNaN(from) || Number.isNaN(to)) return NaN;
-  return to - from;
+  const startMinutes = toMinutes(start);
+  const endMinutes = toMinutes(end);
+  if (Number.isNaN(startMinutes) || Number.isNaN(endMinutes)) return NaN;
+  return endMinutes - startMinutes;
 }
 
-function clampPct(value) {
+function clampPercentage(value) {
   if (!Number.isFinite(value)) return 0;
   return Math.max(0, Math.min(100, value));
 }
 
 function budget(state) {
-  const sleep = Math.max(0, Number(state.profile.sleep) || 0);
-  const fixed = state.commitments.reduce((total, item) => total + (Number(item.minutes) || 0), 0);
-  const free = DAY_MINUTES - sleep - fixed;
+  const sleepMinutes = Math.max(0, Number(state.profile.sleep) || 0);
+  const fixedMinutes = state.commitments.reduce(
+    (totalMinutes, commitment) => totalMinutes + (Number(commitment.minutes) || 0),
+    0
+  );
+  const freeMinutes = DAY_MINUTES - sleepMinutes - fixedMinutes;
   return {
-    sleep,
-    fixed,
-    free,
-    exceeded: free < 0,
-    sleepPct: clampPct((sleep / DAY_MINUTES) * 100),
-    fixedPct: clampPct((fixed / DAY_MINUTES) * 100),
-    freePct: clampPct((free / DAY_MINUTES) * 100),
+    sleep: sleepMinutes,
+    fixed: fixedMinutes,
+    free: freeMinutes,
+    exceeded: freeMinutes < 0,
+    sleepPct: clampPercentage((sleepMinutes / DAY_MINUTES) * 100),
+    fixedPct: clampPercentage((fixedMinutes / DAY_MINUTES) * 100),
+    freePct: clampPercentage((freeMinutes / DAY_MINUTES) * 100),
   };
 }
 
 function activePriorities(priorities) {
-  return priorities.filter((item) => item.active !== false);
+  return priorities.filter((priority) => priority.active !== false);
 }
 
 function canAddPriority(priorities) {
@@ -51,66 +54,66 @@ function canAddPriority(priorities) {
 }
 
 function validateActivity(candidate, activities) {
-  const required = ["name", "date", "start", "end", "category"];
-  const missing = required.filter((field) => !String(candidate[field] || "").trim());
-  if (missing.length) {
+  const requiredFields = ["name", "date", "start", "end", "category"];
+  const missingFields = requiredFields.filter((field) => !String(candidate[field] || "").trim());
+  if (missingFields.length) {
     return { ok: false, code: "RN-02", message: "Completa nombre, fecha, hora inicial, hora final y categoría." };
   }
 
-  const total = duration(candidate.start, candidate.end);
-  if (!Number.isFinite(total) || total <= 0) {
+  const totalMinutes = duration(candidate.start, candidate.end);
+  if (!Number.isFinite(totalMinutes) || totalMinutes <= 0) {
     return { ok: false, code: "RN-03", message: "La hora final debe ser posterior a la hora inicial." };
   }
 
-  const collision = activities.find((item) => {
-    if (item.id === candidate.id) return false;
-    if (item.date !== candidate.date) return false;
-    const start = toMinutes(candidate.start);
-    const end = toMinutes(candidate.end);
-    const otherStart = toMinutes(item.start);
-    const otherEnd = toMinutes(item.end);
-    return start < otherEnd && end > otherStart;
+  const conflictingActivity = activities.find((activity) => {
+    if (activity.id === candidate.id) return false;
+    if (activity.date !== candidate.date) return false;
+    const candidateStart = toMinutes(candidate.start);
+    const candidateEnd = toMinutes(candidate.end);
+    const activityStart = toMinutes(activity.start);
+    const activityEnd = toMinutes(activity.end);
+    return candidateStart < activityEnd && candidateEnd > activityStart;
   });
 
-  if (collision) {
+  if (conflictingActivity) {
     return {
       ok: false,
       code: "RN-05",
-      message: `El bloque se cruza con «${collision.name}» (${collision.start}–${collision.end}).`,
-      collision,
+      message: `El bloque se cruza con «${conflictingActivity.name}» (${conflictingActivity.start}–${conflictingActivity.end}).`,
+      collision: conflictingActivity,
     };
   }
 
-  return { ok: true, code: null, message: "", minutes: total };
+  return { ok: true, code: null, message: "", minutes: totalMinutes };
 }
 
 function categoryTotals(activities) {
-  const totals = new Map();
-  let total = 0;
-  activities.forEach((item) => {
-    const minutes = duration(item.start, item.end);
-    if (!Number.isFinite(minutes) || minutes <= 0) return;
-    const key = item.category || "Sin categoría";
-    totals.set(key, (totals.get(key) || 0) + minutes);
-    total += minutes;
+  const minutesByCategory = new Map();
+  let totalMinutes = 0;
+  activities.forEach((activity) => {
+    const activityMinutes = duration(activity.start, activity.end);
+    if (!Number.isFinite(activityMinutes) || activityMinutes <= 0) return;
+    const categoryName = activity.category || "Sin categoría";
+    minutesByCategory.set(categoryName, (minutesByCategory.get(categoryName) || 0) + activityMinutes);
+    totalMinutes += activityMinutes;
   });
-  return [...totals.entries()]
+  return [...minutesByCategory.entries()]
     .map(([name, minutes]) => ({
       name,
       minutes,
-      pct: total ? clampPct((minutes / total) * 100) : 0,
+      pct: totalMinutes ? clampPercentage((minutes / totalMinutes) * 100) : 0,
     }))
-    .sort((a, b) => b.minutes - a.minutes);
+    .sort((first, second) => second.minutes - first.minutes);
 }
 
 function review(priorities, activities) {
   return activePriorities(priorities).map((priority) => {
     const planned = Number(priority.goal) || 0;
     const executed = activities
-      .filter((item) => item.priorityId === priority.id)
-      .reduce((sum, item) => {
-        const minutes = duration(item.start, item.end);
-        return sum + (Number.isFinite(minutes) && minutes > 0 ? minutes : 0);
+      .filter((activity) => activity.priorityId === priority.id)
+      .reduce((totalMinutes, activity) => {
+        const activityMinutes = duration(activity.start, activity.end);
+        return totalMinutes + (Number.isFinite(activityMinutes) && activityMinutes > 0 ? activityMinutes : 0);
       }, 0);
     const diff = executed - planned;
     const pct = planned > 0 ? (executed / planned) * 100 : 0;
@@ -119,31 +122,31 @@ function review(priorities, activities) {
 }
 
 function liberatedMinutes(activities, audit) {
-  return activities.reduce((total, item) => {
-    const decision = audit[item.id];
-    if (!decision) return total;
-    const minutes = duration(item.start, item.end);
-    if (!Number.isFinite(minutes) || minutes <= 0) return total;
-    if (decision.type === "eliminar") return total + minutes;
-    if (decision.type === "reducir") {
-      const target = Number(decision.target);
-      if (!Number.isFinite(target) || target < 0) return total;
-      return total + Math.max(0, minutes - target);
+  return activities.reduce((liberatedTotal, activity) => {
+    const auditDecision = audit[activity.id];
+    if (!auditDecision) return liberatedTotal;
+    const activityMinutes = duration(activity.start, activity.end);
+    if (!Number.isFinite(activityMinutes) || activityMinutes <= 0) return liberatedTotal;
+    if (auditDecision.type === "eliminar") return liberatedTotal + activityMinutes;
+    if (auditDecision.type === "reducir") {
+      const targetMinutes = Number(auditDecision.target);
+      if (!Number.isFinite(targetMinutes) || targetMinutes < 0) return liberatedTotal;
+      return liberatedTotal + Math.max(0, activityMinutes - targetMinutes);
     }
-    return total;
+    return liberatedTotal;
   }, 0);
 }
 
-function sortByStart(activities) {
-  return [...activities].sort((a, b) => {
-    if (a.date !== b.date) return a.date.localeCompare(b.date);
-    return toMinutes(a.start) - toMinutes(b.start);
+function sortActivitiesByStart(activities) {
+  return [...activities].sort((first, second) => {
+    if (first.date !== second.date) return first.date.localeCompare(second.date);
+    return toMinutes(first.start) - toMinutes(second.start);
   });
 }
 
 function formatMinutes(value) {
-  const number = Number(value) || 0;
-  return `${number.toLocaleString("es-CO")} min`;
+  const numericValue = Number(value) || 0;
+  return `${numericValue.toLocaleString("es-CO")} min`;
 }
 
 export {
@@ -160,6 +163,6 @@ export {
   categoryTotals,
   review,
   liberatedMinutes,
-  sortByStart,
+  sortActivitiesByStart,
   formatMinutes,
 };

@@ -1,4 +1,4 @@
-const demoUsers = [
+const demoAccounts = [
   {
     id: "laura",
     name: "Laura Valentina Restrepo",
@@ -22,4 +22,4 @@ const demoUsers = [
   },
 ];
 
-export { demoUsers };
+export { demoAccounts };

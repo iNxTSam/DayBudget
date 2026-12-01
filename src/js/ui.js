@@ -4,7 +4,7 @@ import {
   categoryTotals,
   review,
   liberatedMinutes,
-  sortByStart,
+  sortActivitiesByStart,
   duration,
   formatMinutes,
   DECISIONS,
@@ -13,7 +13,6 @@ import {
 } from "./validators.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
-const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
 const CATEGORY_NOTES = {
   Académica: "Aporta a tus prioridades académicas",
@@ -29,321 +28,324 @@ const CATEGORY_COLORS = {
   Ocio: "#a76500",
 };
 
-function node(tag, className, text) {
-  const element = document.createElement(tag);
-  if (className) element.className = className;
-  if (text !== undefined) element.textContent = text;
-  return element;
+function createNode(tag, className, text) {
+  const createdElement = document.createElement(tag);
+  if (className) createdElement.className = className;
+  if (text !== undefined) createdElement.textContent = text;
+  return createdElement;
 }
 
-function setText(selector, value) {
-  const element = $(selector);
-  if (element) element.textContent = value;
+function setTextContent(selector, value) {
+  const targetElement = $(selector);
+  if (targetElement) targetElement.textContent = value;
 }
 
-function renderStatus(state) {
-  const summary = budget(state);
-  setText("#kpi-disponible", Math.max(0, summary.free).toLocaleString("es-CO"));
-  setText("#kpi-disponible-nota", `${Math.round(summary.freePct)} % del día`);
-  const highlight = $(".kpi-highlight");
-  if (highlight) highlight.classList.toggle("is-alert", Boolean(summary.exceeded));
-  setText("#kpi-prioridades", `${activePriorities(state.priorities).length} / ${MAX_PRIORITIES}`);
-  setText("#kpi-actividades", state.activities.length);
+function renderDailySummary(appState) {
+  const budgetSummary = budget(appState);
+  setTextContent("#kpi-disponible", Math.max(0, budgetSummary.free).toLocaleString("es-CO"));
+  setTextContent("#kpi-disponible-nota", `${Math.round(budgetSummary.freePct)} % del día`);
+  const availableCard = $(".kpi-highlight");
+  if (availableCard) availableCard.classList.toggle("is-alert", Boolean(budgetSummary.exceeded));
+  setTextContent("#kpi-prioridades", `${activePriorities(appState.priorities).length} / ${MAX_PRIORITIES}`);
+  setTextContent("#kpi-actividades", appState.activities.length);
 
-  const sleepSeg = $("#seg-sueno");
-  const fixedSeg = $("#seg-fijos");
-  const freeSeg = $("#seg-libre");
-  if (sleepSeg) sleepSeg.style.width = `${summary.sleepPct}%`;
-  if (fixedSeg) fixedSeg.style.width = `${summary.fixedPct}%`;
-  if (freeSeg) freeSeg.style.width = `${summary.freePct}%`;
+  const sleepSegment = $("#seg-sueno");
+  const fixedSegment = $("#seg-fijos");
+  const freeSegment = $("#seg-libre");
+  if (sleepSegment) sleepSegment.style.width = `${budgetSummary.sleepPct}%`;
+  if (fixedSegment) fixedSegment.style.width = `${budgetSummary.fixedPct}%`;
+  if (freeSegment) freeSegment.style.width = `${budgetSummary.freePct}%`;
 
-  setText("#legend-sueno", formatMinutes(summary.sleep));
-  setText("#legend-fijos", formatMinutes(summary.fixed));
-  setText("#legend-libre", formatMinutes(Math.max(0, summary.free)));
+  setTextContent("#legend-sueno", formatMinutes(budgetSummary.sleep));
+  setTextContent("#legend-fijos", formatMinutes(budgetSummary.fixed));
+  setTextContent("#legend-libre", formatMinutes(Math.max(0, budgetSummary.free)));
 }
 
-function renderProfile(state) {
+function renderProfileForm(appState) {
   const name = $("#perfil-nombre");
   const sleep = $("#perfil-sueno");
-  if (name && document.activeElement !== name) name.value = state.profile.name || "";
-  if (sleep && document.activeElement !== sleep) sleep.value = state.profile.sleep ?? 480;
-  const sleepValue = Number(state.profile.sleep) || 0;
+  if (name && document.activeElement !== name) name.value = appState.profile.name || "";
+  if (sleep && document.activeElement !== sleep) sleep.value = appState.profile.sleep ?? 480;
+  const sleepValue = Number(appState.profile.sleep) || 0;
   const hours = sleepValue / 60;
   const hoursLabel = Number.isInteger(hours) ? String(hours) : hours.toFixed(1);
-  setText("#hint-sueno", `${sleepValue} min equivalen a ${hoursLabel} horas.`);
+  setTextContent("#hint-sueno", `${sleepValue} min equivalen a ${hoursLabel} horas.`);
 }
 
-function renderCommitments(state) {
-  const list = $("#lista-compromisos");
-  if (!list) return;
-  list.replaceChildren();
+function renderCommitmentList(appState) {
+  const commitmentList = $("#lista-compromisos");
+  if (!commitmentList) return;
+  commitmentList.replaceChildren();
 
-  if (!state.commitments.length) {
-    const empty = node("li", "empty", "Aún no hay compromisos fijos registrados.");
-    list.append(empty);
+  if (!appState.commitments.length) {
+    const emptyMessage = createNode("li", "empty", "Aún no hay compromisos fijos registrados.");
+    commitmentList.append(emptyMessage);
   } else {
-    state.commitments.forEach((item) => {
-      const row = node("li");
-      const main = node("div", "item-main");
-      main.append(node("span", "item-title", item.name));
-      main.append(node("span", "item-meta", `${formatMinutes(item.minutes)} por día`));
-      const action = node("button", "item-action", "Eliminar");
-      action.type = "button";
-      action.dataset.action = "remove-commitment";
-      action.dataset.id = item.id;
-      row.append(main, action);
-      list.append(row);
+    appState.commitments.forEach((commitment) => {
+      const rowElement = createNode("li");
+      const details = createNode("div", "item-main");
+      details.append(createNode("span", "item-title", commitment.name));
+      details.append(createNode("span", "item-meta", `${formatMinutes(commitment.minutes)} por día`));
+      const removeButton = createNode("button", "item-action", "Eliminar");
+      removeButton.type = "button";
+      removeButton.dataset.action = "remove-commitment";
+      removeButton.dataset.id = commitment.id;
+      rowElement.append(details, removeButton);
+      commitmentList.append(rowElement);
     });
   }
 
-  const summary = budget(state);
-  setText("#total-compromisos", `Total comprometido: ${formatMinutes(summary.fixed)} por día`);
-  setText("#calc-sueno", summary.sleep);
-  setText("#calc-fijos", summary.fixed);
-  setText("#calc-libre", `${Math.max(0, summary.free).toLocaleString("es-CO")} min libres`);
-  setText("#chip-sueno", formatMinutes(summary.sleep));
-  setText("#chip-fijos", formatMinutes(summary.fixed));
-  setText("#chip-libre", formatMinutes(Math.max(0, summary.free)));
-  setText(
+  const budgetSummary = budget(appState);
+  setTextContent("#total-compromisos", `Total comprometido: ${formatMinutes(budgetSummary.fixed)} por día`);
+  setTextContent("#calc-sueno", budgetSummary.sleep);
+  setTextContent("#calc-fijos", budgetSummary.fixed);
+  setTextContent("#calc-libre", `${Math.max(0, budgetSummary.free).toLocaleString("es-CO")} min libres`);
+  setTextContent("#chip-sueno", formatMinutes(budgetSummary.sleep));
+  setTextContent("#chip-fijos", formatMinutes(budgetSummary.fixed));
+  setTextContent("#chip-libre", formatMinutes(Math.max(0, budgetSummary.free)));
+  setTextContent(
     "#distribucion-dia",
-    `Distribución del día: ${Math.round(summary.sleepPct)} % sueño · ${Math.round(summary.fixedPct)} % fijos · ${Math.round(summary.freePct)} % libre.`
+    `Distribución del día: ${Math.round(budgetSummary.sleepPct)} % sueño · ${Math.round(budgetSummary.fixedPct)} % fijos · ${Math.round(budgetSummary.freePct)} % libre.`
   );
 }
 
-function renderPriorities(state) {
-  const list = $("#lista-prioridades");
-  if (!list) return;
-  list.replaceChildren();
-  const active = activePriorities(state.priorities);
-  const purpose = $("#proposito");
-  if (purpose && document.activeElement !== purpose) purpose.value = state.purpose || "";
+function renderPriorityList(appState) {
+  const priorityList = $("#lista-prioridades");
+  if (!priorityList) return;
+  priorityList.replaceChildren();
+  const activePrioritiesList = activePriorities(appState.priorities);
+  const purposeInput = $("#proposito");
+  if (purposeInput && document.activeElement !== purposeInput) purposeInput.value = appState.purpose || "";
 
-  if (!active.length) {
-    list.append(node("li", "empty", "Todavía no hay prioridades activas."));
+  if (!activePrioritiesList.length) {
+    priorityList.append(createNode("li", "empty", "Todavía no hay prioridades activas."));
   } else {
-    active.forEach((item, index) => {
-      const row = node("li");
-      const main = node("div", "item-main");
-      main.append(node("span", "item-title", `P${index + 1} · ${item.name}`));
-      main.append(
-        node("span", "item-meta", `${item.category} · meta ${formatMinutes(item.goal)}`)
+    activePrioritiesList.forEach((priority, index) => {
+      const rowElement = createNode("li");
+      const details = createNode("div", "item-main");
+      details.append(createNode("span", "item-title", `P${index + 1} · ${priority.name}`));
+      details.append(
+        createNode("span", "item-meta", `${priority.category} · meta ${formatMinutes(priority.goal)}`)
       );
-      const action = node("button", "item-action", "Quitar");
-      action.type = "button";
-      action.dataset.action = "remove-priority";
-      action.dataset.id = item.id;
-      row.append(main, action);
-      list.append(row);
+      const removeButton = createNode("button", "item-action", "Quitar");
+      removeButton.type = "button";
+      removeButton.dataset.action = "remove-priority";
+      removeButton.dataset.id = priority.id;
+      rowElement.append(details, removeButton);
+      priorityList.append(rowElement);
     });
   }
 
-  setText("#contador-prioridades", `${active.length} / ${MAX_PRIORITIES}`);
-  const alert = $("#alerta-prioridades");
-  if (alert) alert.hidden = active.length < MAX_PRIORITIES;
+  setTextContent("#contador-prioridades", `${activePrioritiesList.length} / ${MAX_PRIORITIES}`);
+  const limitAlert = $("#alerta-prioridades");
+  if (limitAlert) limitAlert.hidden = activePrioritiesList.length < MAX_PRIORITIES;
 
-  const notice = $("#aviso-rn04");
-  if (notice) {
-    if (active.length >= MAX_PRIORITIES) {
-      notice.textContent = "Ya tienes 4 prioridades activas. Desactiva una antes de crear otra (RN-04).";
-    } else if (active.length < MIN_PRIORITIES) {
-      notice.textContent = `Te faltan ${MIN_PRIORITIES - active.length} prioridad(es) para el mínimo de 2 (RN-04).`;
+  const rangeNotice = $("#aviso-rn04");
+  if (rangeNotice) {
+    if (activePrioritiesList.length >= MAX_PRIORITIES) {
+      rangeNotice.textContent = "Ya tienes 4 prioridades activas. Desactiva una antes de crear otra (RN-04).";
+    } else if (activePrioritiesList.length < MIN_PRIORITIES) {
+      rangeNotice.textContent = `Te faltan ${MIN_PRIORITIES - activePrioritiesList.length} prioridad(es) para el mínimo de 2 (RN-04).`;
     } else {
-      notice.textContent = "Cumples el rango de 2 a 4 prioridades activas (RN-04).";
+      rangeNotice.textContent = "Cumples el rango de 2 a 4 prioridades activas (RN-04).";
     }
   }
 }
 
-function renderPriorityOptions(state) {
-  const active = activePriorities(state.priorities);
+function renderPrioritySelects(appState) {
+  const activePrioritiesList = activePriorities(appState.priorities);
   ["#actividad-prioridad", "#filtro-prioridad"].forEach((selector) => {
-    const select = $(selector);
-    if (!select) return;
-    const current = select.value;
-    const first = select.options[0];
-    select.replaceChildren(first);
-    active.forEach((item, index) => {
+    const selectElement = $(selector);
+    if (!selectElement) return;
+    const currentValue = selectElement.value;
+    const placeholderOption = selectElement.options[0];
+    selectElement.replaceChildren(placeholderOption);
+    activePrioritiesList.forEach((priority, index) => {
       const option = document.createElement("option");
-      option.value = item.id;
-      option.textContent = `P${index + 1} · ${item.name}`;
-      select.append(option);
+      option.value = priority.id;
+      option.textContent = `P${index + 1} · ${priority.name}`;
+      selectElement.append(option);
     });
-    if ([...select.options].some((option) => option.value === current)) {
-      select.value = current;
+    if ([...selectElement.options].some((option) => option.value === currentValue)) {
+      selectElement.value = currentValue;
     }
   });
 }
 
-function renderAgenda(state, filters = {}) {
-  const list = $("#lista-actividades");
-  if (!list) return;
-  list.replaceChildren();
+function renderAgenda(appState, agendaFilters = {}) {
+  const activityList = $("#lista-actividades");
+  if (!activityList) return;
+  activityList.replaceChildren();
 
-  const filtered = sortByStart(state.activities).filter((item) => {
-    if (filters.date && item.date !== filters.date) return false;
-    if (filters.category && item.category !== filters.category) return false;
-    if (filters.priority && item.priorityId !== filters.priority) return false;
+  const visibleActivities = sortActivitiesByStart(appState.activities).filter((activity) => {
+    if (agendaFilters.date && activity.date !== agendaFilters.date) return false;
+    if (agendaFilters.category && activity.category !== agendaFilters.category) return false;
+    if (agendaFilters.priority && activity.priorityId !== agendaFilters.priority) return false;
     return true;
   });
 
-  if (!filtered.length) {
-    list.append(node("li", "empty", "No hay bloques para los filtros seleccionados."));
+  if (!visibleActivities.length) {
+    activityList.append(createNode("li", "empty", "No hay bloques para los filtros seleccionados."));
     return;
   }
 
-  filtered.forEach((item) => {
-    const row = node("li");
-    const time = node("span", "activity-time", `${item.start}–${item.end}`);
-    const main = node("div", "item-main");
-    main.append(node("div", "activity-name", item.name));
-    const meta = node("div", "activity-meta", item.category);
-    if (item.priorityId) {
-      const priority = state.priorities.find((entry) => entry.id === item.priorityId);
+  visibleActivities.forEach((activity) => {
+    const rowElement = createNode("li");
+    const timeLabel = createNode("span", "activity-time", `${activity.start}–${activity.end}`);
+    const details = createNode("div", "item-main");
+    details.append(createNode("div", "activity-name", activity.name));
+    const metadata = createNode("div", "activity-meta", activity.category);
+    if (activity.priorityId) {
+      const priority = appState.priorities.find((entry) => entry.id === activity.priorityId);
       if (priority) {
-        const tag = node("span", "tag", priority.name);
-        meta.append(" · ");
-        meta.append(tag);
+        const priorityTag = createNode("span", "tag", priority.name);
+        metadata.append(" · ");
+        metadata.append(priorityTag);
       }
     }
-    main.append(meta);
-    const action = node("button", "item-action", "Eliminar");
-    action.type = "button";
-    action.dataset.action = "remove-activity";
-    action.dataset.id = item.id;
-    row.append(time, main, action);
-    list.append(row);
+    details.append(metadata);
+    const removeButton = createNode("button", "item-action", "Eliminar");
+    removeButton.type = "button";
+    removeButton.dataset.action = "remove-activity";
+    removeButton.dataset.id = activity.id;
+    rowElement.append(timeLabel, details, removeButton);
+    activityList.append(rowElement);
   });
 }
 
-function renderAudit(state) {
-  const container = $("#categorias");
-  if (container) {
-    container.replaceChildren();
-    const totals = categoryTotals(state.activities);
-    if (!totals.length) {
-      container.append(node("p", "empty", "Registra actividades para ver la distribución por categoría."));
+function renderAuditBoard(appState) {
+  const categoryContainer = $("#categorias");
+  if (categoryContainer) {
+    categoryContainer.replaceChildren();
+    const categorySummary = categoryTotals(appState.activities);
+    if (!categorySummary.length) {
+      categoryContainer.append(createNode("p", "empty", "Registra actividades para ver la distribución por categoría."));
     } else {
-      totals.forEach((item) => {
-        const card = node("article", "cat");
-        card.style.setProperty("--cat-color", CATEGORY_COLORS[item.name] || "#2457a6");
-        card.append(node("span", "cat-name", item.name));
-        const value = node("p", "cat-value", formatMinutes(item.minutes));
-        value.append(node("span", "cat-pct", `${Math.round(item.pct)} %`));
-        card.append(value);
-        card.append(node("p", "cat-note", CATEGORY_NOTES[item.name] || "Tiempo registrado"));
-        const track = node("div", "cat-track");
-        const fill = node("span", "cat-fill");
-        fill.style.width = `${item.pct}%`;
-        track.append(fill);
-        card.append(track);
-        container.append(card);
+      categorySummary.forEach((category) => {
+        const categoryCard = createNode("article", "cat");
+        categoryCard.style.setProperty("--cat-color", CATEGORY_COLORS[category.name] || "#2457a6");
+        categoryCard.append(createNode("span", "cat-name", category.name));
+        const categoryValue = createNode("p", "cat-value", formatMinutes(category.minutes));
+        categoryValue.append(createNode("span", "cat-pct", `${Math.round(category.pct)} %`));
+        categoryCard.append(categoryValue);
+        categoryCard.append(createNode("p", "cat-note", CATEGORY_NOTES[category.name] || "Tiempo registrado"));
+        const progressTrack = createNode("div", "cat-track");
+        const progressFill = createNode("span", "cat-fill");
+        progressFill.style.width = `${category.pct}%`;
+        progressTrack.append(progressFill);
+        categoryCard.append(progressTrack);
+        categoryContainer.append(categoryCard);
       });
     }
   }
 
-  const tbody = $("#auditoria-body");
-  if (!tbody) return;
-  tbody.replaceChildren();
-  const activities = sortByStart(state.activities);
+  const auditTableBody = $("#auditoria-body");
+  if (!auditTableBody) return;
+  auditTableBody.replaceChildren();
+  const activities = sortActivitiesByStart(appState.activities);
 
   if (!activities.length) {
-    const row = node("tr");
-    const cell = node("td", "", "Sin actividades registradas.");
-    cell.colSpan = 4;
-    row.append(cell);
-    tbody.append(row);
-    setText("#total-auditado", "Total auditado: 0 min");
+    const rowElement = createNode("tr");
+    const emptyCell = createNode("td", "", "Sin actividades registradas.");
+    emptyCell.colSpan = 4;
+    rowElement.append(emptyCell);
+    auditTableBody.append(rowElement);
+    setTextContent("#total-auditado", "Total auditado: 0 min");
     return;
   }
 
-  let total = 0;
-  activities.forEach((item) => {
-    const minutes = duration(item.start, item.end);
-    total += Number.isFinite(minutes) && minutes > 0 ? minutes : 0;
-    const decision = state.audit[item.id] || {};
-    const row = node("tr");
+  let totalAuditedMinutes = 0;
+  activities.forEach((activity) => {
+    const activityMinutes = duration(activity.start, activity.end);
+    totalAuditedMinutes += Number.isFinite(activityMinutes) && activityMinutes > 0 ? activityMinutes : 0;
+    const auditDecision = appState.audit[activity.id] || {};
+    const rowElement = createNode("tr");
 
-    row.append(node("td", "", item.name));
-    row.append(node("td", "num", formatMinutes(minutes)));
+    rowElement.append(createNode("td", "", activity.name));
+    rowElement.append(createNode("td", "num", formatMinutes(activityMinutes)));
 
-    const decisionCell = node("td");
-    const options = node("div", "audit-options");
-    Object.entries(DECISIONS).forEach(([value, label]) => {
-      const wrapper = node("label");
-      const input = document.createElement("input");
-      input.type = "radio";
-      input.name = `audit-${item.id}`;
-      input.value = value;
-      input.dataset.id = item.id;
-      input.checked = decision.type === value;
-      wrapper.append(input, document.createTextNode(label));
-      options.append(wrapper);
+    const decisionCell = createNode("td");
+    const decisionOptions = createNode("div", "audit-options");
+    Object.entries(DECISIONS).forEach(([decisionType, decisionLabel]) => {
+      const optionLabel = createNode("label");
+      const decisionInput = document.createElement("input");
+      decisionInput.type = "radio";
+      decisionInput.name = `audit-${activity.id}`;
+      decisionInput.value = decisionType;
+      decisionInput.dataset.id = activity.id;
+      decisionInput.checked = auditDecision.type === decisionType;
+      optionLabel.append(decisionInput, document.createTextNode(decisionLabel));
+      decisionOptions.append(optionLabel);
     });
-    decisionCell.append(options);
-    row.append(decisionCell);
+    decisionCell.append(decisionOptions);
+    rowElement.append(decisionCell);
 
-    const targetCell = node("td");
-    const target = document.createElement("input");
-    target.type = "number";
-    target.min = "1";
-    target.className = "audit-target";
-    target.dataset.id = item.id;
-    target.placeholder = "min";
-    target.value = decision.target ?? "";
-    target.disabled = decision.type !== "reducir";
-    target.setAttribute("aria-label", `Nueva meta para ${item.name}`);
-    targetCell.append(target);
-    row.append(targetCell);
+    const targetCell = createNode("td");
+    const targetInput = document.createElement("input");
+    targetInput.type = "number";
+    targetInput.min = "1";
+    targetInput.className = "audit-target";
+    targetInput.dataset.id = activity.id;
+    targetInput.placeholder = "min";
+    targetInput.value = auditDecision.target ?? "";
+    targetInput.disabled = auditDecision.type !== "reducir";
+    targetInput.setAttribute("aria-label", `Nueva meta para ${activity.name}`);
+    targetCell.append(targetInput);
+    rowElement.append(targetCell);
 
-    tbody.append(row);
+    auditTableBody.append(rowElement);
   });
 
-  setText("#total-auditado", `Total auditado: ${formatMinutes(total)} · ${activities.length} actividades`);
+  setTextContent("#total-auditado", `Total auditado: ${formatMinutes(totalAuditedMinutes)} · ${activities.length} actividades`);
 }
 
-function renderReview(state) {
-  const tbody = $("#revision-body");
-  const rows = review(state.priorities, state.activities);
+function renderWeeklyReview(appState) {
+  const reviewTableBody = $("#revision-body");
+  const reviewRows = review(appState.priorities, appState.activities);
 
-  if (tbody) {
-    tbody.replaceChildren();
-    if (!rows.length) {
-      const row = node("tr");
-      const cell = node("td", "", "Define prioridades para ver el comparativo.");
-      cell.colSpan = 5;
-      row.append(cell);
-      tbody.append(row);
+  if (reviewTableBody) {
+    reviewTableBody.replaceChildren();
+    if (!reviewRows.length) {
+      const rowElement = createNode("tr");
+      const emptyCell = createNode("td", "", "Define prioridades para ver el comparativo.");
+      emptyCell.colSpan = 5;
+      rowElement.append(emptyCell);
+      reviewTableBody.append(rowElement);
     } else {
-      rows.forEach((item) => {
-        const row = node("tr");
-        row.append(node("td", "", item.name));
-        row.append(node("td", "num", formatMinutes(item.planned)));
-        row.append(node("td", "num", formatMinutes(item.executed)));
-        const diff = node("td", `num ${item.diff < 0 ? "diff-neg" : item.diff > 0 ? "diff-pos" : ""}`,
-          `${item.diff > 0 ? "+" : ""}${item.diff} min`);
-        row.append(diff);
-        row.append(node("td", "num pct", `${item.pct.toFixed(1)} %`));
-        tbody.append(row);
+      reviewRows.forEach((priorityReview) => {
+        const rowElement = createNode("tr");
+        rowElement.append(createNode("td", "", priorityReview.name));
+        rowElement.append(createNode("td", "num", formatMinutes(priorityReview.planned)));
+        rowElement.append(createNode("td", "num", formatMinutes(priorityReview.executed)));
+        const differenceCell = createNode(
+          "td",
+          `num ${priorityReview.diff < 0 ? "diff-neg" : priorityReview.diff > 0 ? "diff-pos" : ""}`,
+          `${priorityReview.diff > 0 ? "+" : ""}${priorityReview.diff} min`
+        );
+        rowElement.append(differenceCell);
+        rowElement.append(createNode("td", "num pct", `${priorityReview.pct.toFixed(1)} %`));
+        reviewTableBody.append(rowElement);
       });
     }
   }
 
-  const planned = rows.reduce((sum, item) => sum + item.planned, 0);
-  const executed = rows.reduce((sum, item) => sum + item.executed, 0);
-  const freed = liberatedMinutes(state.activities, state.audit);
-  setText("#balance-planeado", formatMinutes(planned));
-  setText("#balance-ejecutado", formatMinutes(executed));
-  setText("#balance-liberados", formatMinutes(freed));
+  const plannedTotal = reviewRows.reduce((totalMinutes, priorityReview) => totalMinutes + priorityReview.planned, 0);
+  const executedTotal = reviewRows.reduce((totalMinutes, priorityReview) => totalMinutes + priorityReview.executed, 0);
+  const liberatedTotal = liberatedMinutes(appState.activities, appState.audit);
+  setTextContent("#balance-planeado", formatMinutes(plannedTotal));
+  setTextContent("#balance-ejecutado", formatMinutes(executedTotal));
+  setTextContent("#balance-liberados", formatMinutes(liberatedTotal));
 }
 
-function renderAll(state, filters) {
-  renderStatus(state);
-  renderProfile(state);
-  renderCommitments(state);
-  renderPriorities(state);
-  renderPriorityOptions(state);
-  renderAgenda(state, filters);
-  renderAudit(state);
-  renderReview(state);
+function renderAll(appState, agendaFilters) {
+  renderDailySummary(appState);
+  renderProfileForm(appState);
+  renderCommitmentList(appState);
+  renderPriorityList(appState);
+  renderPrioritySelects(appState);
+  renderAgenda(appState, agendaFilters);
+  renderAuditBoard(appState);
+  renderWeeklyReview(appState);
 }
 
 const VIEW_ORDER = ["presupuesto", "prioridades", "planificador", "auditoria", "revision"];
@@ -351,18 +353,18 @@ const VIEW_ORDER = ["presupuesto", "prioridades", "planificador", "auditoria", "
 let toastTimer = null;
 
 function toast(message, type = "info") {
-  const element = $("#toast");
-  if (!element) return;
-  element.textContent = message;
-  element.hidden = false;
-  element.className = `toast is-visible${type === "error" ? " is-error" : type === "success" ? " is-success" : ""}`;
+  const toastElement = $("#toast");
+  if (!toastElement) return;
+  toastElement.textContent = message;
+  toastElement.hidden = false;
+  toastElement.className = `toast is-visible${type === "error" ? " is-error" : type === "success" ? " is-success" : ""}`;
   window.clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => {
-    element.classList.remove("is-visible");
+    toastElement.classList.remove("is-visible");
     window.setTimeout(() => {
-      element.hidden = true;
+      toastElement.hidden = true;
     }, 220);
   }, 3400);
 }
 
-export { VIEW_ORDER, renderAll, renderAgenda, renderAudit, renderPriorityOptions, toast };
+export { VIEW_ORDER, renderAll, renderAgenda, toast };

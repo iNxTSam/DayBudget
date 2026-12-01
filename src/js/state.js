@@ -1,9 +1,9 @@
-import { demoUsers } from "./users.js";
+import { demoAccounts } from "./users.js";
 
 const SESSION_KEY = "daybudget_session";
 const STORAGE_PREFIX = "daybudget_v1";
 
-const defaultState = () => ({
+const createDefaultState = () => ({
   profile: { name: "", sleep: 480 },
   commitments: [],
   purpose: "",
@@ -12,108 +12,108 @@ const defaultState = () => ({
   audit: {},
 });
 
-const uid = () => Math.random().toString(36).slice(2, 10);
+const createId = () => Math.random().toString(36).slice(2, 10);
 
-const readSession = () => {
+const readStoredSession = () => {
   try {
-    const raw = localStorage.getItem(SESSION_KEY);
-    if (!raw) return null;
-    const user = JSON.parse(raw);
-    if (!user || !user.id) return null;
-    return { id: user.id, name: user.name, email: user.email };
-  } catch (error) {
+    const serializedSession = localStorage.getItem(SESSION_KEY);
+    if (!serializedSession) return null;
+    const session = JSON.parse(serializedSession);
+    if (!session || !session.id) return null;
+    return { id: session.id, name: session.name, email: session.email };
+  } catch {
     return null;
   }
 };
 
-let currentUser = readSession();
+let sessionUser = readStoredSession();
 
-const storageKey = () => (currentUser ? `${STORAGE_PREFIX}_${currentUser.id}` : STORAGE_PREFIX);
+const getStorageKey = () => (sessionUser ? `${STORAGE_PREFIX}_${sessionUser.id}` : STORAGE_PREFIX);
 
-function load() {
-  const base = defaultState();
+function loadState() {
+  const defaults = createDefaultState();
   try {
-    const raw = localStorage.getItem(storageKey());
-    if (!raw) return base;
-    const data = JSON.parse(raw);
+    const serializedState = localStorage.getItem(getStorageKey());
+    if (!serializedState) return defaults;
+    const storedState = JSON.parse(serializedState);
     return {
-      ...base,
-      ...data,
-      profile: { ...base.profile, ...(data.profile || {}) },
-      commitments: Array.isArray(data.commitments) ? data.commitments : [],
-      priorities: Array.isArray(data.priorities) ? data.priorities : [],
-      activities: Array.isArray(data.activities) ? data.activities : [],
-      audit: data.audit && typeof data.audit === "object" ? data.audit : {},
+      ...defaults,
+      ...storedState,
+      profile: { ...defaults.profile, ...(storedState.profile || {}) },
+      commitments: Array.isArray(storedState.commitments) ? storedState.commitments : [],
+      priorities: Array.isArray(storedState.priorities) ? storedState.priorities : [],
+      activities: Array.isArray(storedState.activities) ? storedState.activities : [],
+      audit: storedState.audit && typeof storedState.audit === "object" ? storedState.audit : {},
     };
-  } catch (error) {
-    return base;
+  } catch {
+    return defaults;
   }
 }
 
-let state = currentUser ? load() : defaultState();
+let appState = sessionUser ? loadState() : createDefaultState();
 
-function save() {
+function persistState() {
   try {
-    localStorage.setItem(storageKey(), JSON.stringify(state));
+    localStorage.setItem(getStorageKey(), JSON.stringify(appState));
     return true;
-  } catch (error) {
+  } catch {
     return false;
   }
 }
 
 function login(email, password) {
-  const normalized = String(email || "").trim().toLowerCase();
-  const user = demoUsers.find(
-    (item) => item.email.toLowerCase() === normalized && item.password === password
+  const normalizedEmail = String(email || "").trim().toLowerCase();
+  const account = demoAccounts.find(
+    (candidate) => candidate.email.toLowerCase() === normalizedEmail && candidate.password === password
   );
-  if (!user) return null;
-  currentUser = { id: user.id, name: user.name, email: user.email };
+  if (!account) return null;
+  sessionUser = { id: account.id, name: account.name, email: account.email };
   try {
-    localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-  } catch (error) {
-    return currentUser;
+    localStorage.setItem(SESSION_KEY, JSON.stringify(sessionUser));
+  } catch {
+    return sessionUser;
   }
-  state = load();
-  return currentUser;
+  appState = loadState();
+  return sessionUser;
 }
 
 function logout() {
   localStorage.removeItem(SESSION_KEY);
-  currentUser = null;
-  state = defaultState();
+  sessionUser = null;
+  appState = createDefaultState();
 }
 
 function getUser() {
-  return currentUser;
+  return sessionUser;
 }
 
-function getState() {
-  return state;
+function getAppState() {
+  return appState;
 }
 
-function update(mutator) {
-  mutator(state);
-  save();
-  return state;
+function updateState(applyChanges) {
+  applyChanges(appState);
+  persistState();
+  return appState;
 }
 
-function resetWeek() {
-  state.activities = [];
-  state.audit = {};
-  save();
-  return state;
+function startNewWeek() {
+  appState.activities = [];
+  appState.audit = {};
+  persistState();
+  return appState;
 }
 
 export {
   SESSION_KEY,
   STORAGE_PREFIX,
-  defaultState,
-  uid,
+  createDefaultState,
+  createId,
   login,
   logout,
   getUser,
-  getState,
-  update,
-  save,
-  resetWeek,
+  getAppState,
+  updateState,
+  persistState,
+  startNewWeek,
 };

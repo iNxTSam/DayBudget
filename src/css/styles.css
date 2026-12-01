@@ -1376,3 +1376,12 @@ textarea[aria-invalid="true"] {
 .kpi-highlight.is-alert {
   background: #fef3f2;
 }
+
+@media print {
+  .site-nav,
+  .view-nav,
+  .toast,
+  #btn-logout {
+    display: none !important;
+  }
+}
