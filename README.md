@@ -44,6 +44,19 @@ Código en `src/`:
 
 Sin frameworks ni backend: HTML5, CSS3 y JavaScript ES6+.
 
+## Estructura del repositorio
+
+```
+DayBudget/
+├── src/                    Aplicación publicada (HTML, CSS, JS y favicon)
+├── docs/
+│   ├── Fase 1/             Documentos 1 y 2 en PDF y editables
+│   ├── Fase 2/             Documentos 3 y 4 en PDF y editables
+│   └── presentacion/       Avances de Fase 1 y cierre de Fase 2
+├── .github/workflows/      Despliegue automático a GitHub Pages
+└── README.md
+```
+
 Para ejecutarla en local (requiere servidor por los módulos ES):
 
 ```
@@ -69,7 +82,7 @@ Cuentas de prueba:
 - W3C HTML: 0 errores.
 - W3C CSS nivel 3: 0 errores.
 - axe-core (WCAG 2.1 A y AA): 0 violaciones en login y en los cinco módulos.
-- 21 de 21 casos de caja negra aprobados.
+- 22 de 22 casos de caja negra aprobados.
 
 ## Despliegue
 
