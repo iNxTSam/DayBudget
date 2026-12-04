@@ -20,7 +20,7 @@ Versión de entrega: etiqueta `v2.0-release-final`.
 
 ### Fase 2 · Implementación y cierre
 
-1. [Documentación técnica y pruebas](docs/Fase%202/03_Documentacion_Tecnica_y_Pruebas.pdf) (5 páginas) · [editable](docs/Fase%202/editables/03_Documentacion_Tecnica_y_Pruebas.docx)
+1. [Documentación técnica y pruebas](docs/Fase%202/03_Documentacion_Tecnica_y_Pruebas.pdf) (4 páginas) · [editable](docs/Fase%202/editables/03_Documentacion_Tecnica_y_Pruebas.docx)
 2. [Manual de usuario](docs/Fase%202/04_Manual_de_Usuario.pdf) (7 páginas) · [editable](docs/Fase%202/editables/04_Manual_de_Usuario.docx)
 3. [Presentación de cierre](docs/presentacion/Cierre_Fase2_DayBudget.pptx)
 
@@ -82,13 +82,13 @@ Cuentas de prueba:
 - W3C HTML: 0 errores.
 - W3C CSS nivel 3: 0 errores.
 - axe-core (WCAG 2.1 A y AA): 0 violaciones en login y en los cinco módulos.
-- 22 de 22 casos de caja negra documentados en el Documento 3.
+- 11 pruebas simples de reglas aprobadas.
 
 ## Pruebas
 
-`npm test` ejecuta pruebas simples de las reglas de `src/js/validators.js`: presupuesto, duración, campos obligatorios, prioridades, revisión y minutos liberados. No requieren navegador.
+`npm test` ejecuta las 11 pruebas simples de las reglas de `src/js/validators.js`: presupuesto, duración, campos obligatorios, prioridades, revisión y minutos liberados. No requieren navegador ni servidor.
 
-La matriz completa de 22 casos de caja negra está en el Documento 3.
+La validación visual y de accesibilidad se revisó por separado con W3C y axe.
 
 ## Despliegue
 
