@@ -82,7 +82,13 @@ Cuentas de prueba:
 - W3C HTML: 0 errores.
 - W3C CSS nivel 3: 0 errores.
 - axe-core (WCAG 2.1 A y AA): 0 violaciones en login y en los cinco módulos.
-- 22 de 22 casos de caja negra aprobados.
+- 22 de 22 casos de caja negra documentados en el Documento 3.
+
+## Pruebas
+
+`npm test` ejecuta pruebas simples de las reglas de `src/js/validators.js`: presupuesto, duración, campos obligatorios, prioridades, revisión y minutos liberados. No requieren navegador.
+
+La matriz completa de 22 casos de caja negra está en el Documento 3.
 
 ## Despliegue
 
